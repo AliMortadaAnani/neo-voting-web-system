@@ -3,25 +3,29 @@ import {
   loginSchema,
   registerVoterOrCandidateSchema,
 } from "../schemas/auth.schemas";
+import type { Governorate, RoleType } from "./common.types";
 
-export type Role = "Admin" | "Voter" | "Candidate";
+// --- Request DTOs inferred from Schemas ---
+export type LoginRequestDTO = z.infer<typeof loginSchema>;
+export type RegisterVoterOrCandidateRequestDTO = z.infer<
+  typeof registerVoterOrCandidateSchema
+>;
 
+// --- Response DTOs ---
 export type AuthResponseDTO = {
   accessToken: string;
-  refreshToken: string;
+  refreshToken?: string; //it is guaranteed to be null from server
   accessTokenExpiration: string;
   refreshTokenExpiration: string;
-
-  // User Profile
   applicationUserId: number;
-  accountId?: number | null;
+  accountId?: number;
   userName: string;
-  firstName?: string | null;
-  lastName?: string | null;
-  governorate?: number | string | null;
-  dateOfBirth?: string | null;
-  gender?: string | null;
-  role: Role;
+  firstName?: string;
+  lastName?: string;
+  governorate?: Governorate;
+  dateOfBirth?: string;
+  gender?: string;
+  role: RoleType;
 };
 
 export type RegisterVoterOrCandidateResponseDTO = {
@@ -30,14 +34,9 @@ export type RegisterVoterOrCandidateResponseDTO = {
   userName: string;
   firstName: string;
   lastName: string;
-  governorate: number | string;
+  governorate: Governorate;
   dateOfBirth: string;
   gender: string;
-  role: Role;
-  message?: string;
+  role: RoleType;
+  message: string;
 };
-
-export type LoginRequestDTO = z.infer<typeof loginSchema>;
-export type RegisterVoterOrCandidateRequestDTO = z.infer<
-  typeof registerVoterOrCandidateSchema
->;

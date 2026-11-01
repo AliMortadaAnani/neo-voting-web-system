@@ -1,13 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  keepPreviousData,
+} from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import type { AppError } from "../api/api";
 import type {
   ElectionCreateRequestDTO,
   ElectionResponseDTO,
+  PagedResult,
   PollCreateRequestDTO,
+  PollResponseDTO,
   SystemAuditLogResponseDTO,
 } from "../types/admin.types";
-import type { PollResponseDTO } from "../types/general.types";
+import type { SystemActionType } from "../types/common.types";
 import {
   createElection,
   createPoll,
@@ -17,38 +24,63 @@ import {
   completePoll,
   getPagedSystemAuditLogs,
 } from "../services/admin.services";
+import { generalKeys } from "./useGeneral";
 
+// --- Query Key Factory ---
 export const adminKeys = {
   all: ["admin"] as const,
-  auditLogs: (
-    actionType?: number,
-    adminId?: number,
-    page?: number,
-    size?: number,
-  ) =>
-    [
-      ...adminKeys.all,
-      "audit-logs",
-      { actionType, adminId, page, size },
-    ] as const,
+  auditLogs: () => [...adminKeys.all, "audit-logs"] as const,
+  auditLogsList: (params?: {
+    actionTypesEnum?: SystemActionType;
+    adminId?: number;
+    pageNumber?: number;
+    pageSize?: number;
+  }) => [...adminKeys.auditLogs(), params] as const,
 };
 
-export const useSystemAuditLogs = (
-  actionType?: number,
-  adminId?: number,
-  pageNumber = 1,
-  pageSize = 10,
-) => {
-  return useQuery<SystemAuditLogResponseDTO[], AppError>({
-    queryKey: adminKeys.auditLogs(actionType, adminId, pageNumber, pageSize),
-    queryFn: () =>
-      getPagedSystemAuditLogs(actionType, adminId, pageNumber, pageSize),
+// --- Query: System Audit Logs ---
+
+export const useSystemAuditLogs = (params?: {
+  actionTypesEnum?: SystemActionType;
+  adminId?: number;
+  pageNumber?: number;
+  pageSize?: number;
+}) => {
+  console.log("[useAdmin] Fetching system audit logs", params);
+  const {
+    data: auditLogs,
+    isLoading: isFetchingAuditLogs,
+    isError: isAuditLogsError,
+    error: auditLogsError,
+  } = useQuery<PagedResult<SystemAuditLogResponseDTO>, AppError>({
+    queryKey: adminKeys.auditLogsList(params),
+    queryFn: () => getPagedSystemAuditLogs(params),
+    placeholderData: keepPreviousData,
     staleTime: 1000 * 30,
   });
+
+  return {
+    auditLogs,
+    isFetchingAuditLogs,
+    isAuditLogsError,
+    auditLogsError,
+  };
 };
+
+// --- Mutations: Administrative Operations ---
 
 export const useAdminMutations = () => {
   const queryClient = useQueryClient();
+
+  const invalidateElections = () => {
+    queryClient.invalidateQueries({ queryKey: generalKeys.elections() });
+    queryClient.invalidateQueries({ queryKey: adminKeys.auditLogs() });
+  };
+
+  const invalidatePolls = () => {
+    queryClient.invalidateQueries({ queryKey: generalKeys.polls() });
+    queryClient.invalidateQueries({ queryKey: adminKeys.auditLogs() });
+  };
 
   const createElectionMutation = useMutation<
     ElectionResponseDTO,
@@ -57,11 +89,14 @@ export const useAdminMutations = () => {
   >({
     mutationFn: createElection,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["elections"] });
-      toast.success(`Election "${data.name}" created successfully!`);
+      invalidateElections();
+      toast.success(`Election "${data.name}" created successfully`);
+      console.log("[useAdmin] Election created:", data);
     },
-    onError: (error) =>
-      toast.error(error.message || "Failed to create election"),
+    onError: (error) => {
+      toast.error(error.message || "Failed to create election");
+      console.error("[useAdmin] Failed to create election:", error);
+    },
   });
 
   const createPollMutation = useMutation<
@@ -71,10 +106,14 @@ export const useAdminMutations = () => {
   >({
     mutationFn: createPoll,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["polls"] });
-      toast.success(`Poll "${data.name}" created successfully!`);
+      invalidatePolls();
+      toast.success(`Poll "${data.name}" created successfully`);
+      console.log("[useAdmin] Poll created:", data);
     },
-    onError: (error) => toast.error(error.message || "Failed to create poll"),
+    onError: (error) => {
+      toast.error(error.message || "Failed to create poll");
+      console.error("[useAdmin] Failed to create poll:", error);
+    },
   });
 
   const startElectionMutation = useMutation<
@@ -83,12 +122,15 @@ export const useAdminMutations = () => {
     number
   >({
     mutationFn: startElection,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["elections"] });
-      toast.success("Election started successfully.");
+    onSuccess: (data) => {
+      invalidateElections();
+      toast.success(`Election "${data.name}" started successfully`);
+      console.log("[useAdmin] Election started:", data);
     },
-    onError: (error) =>
-      toast.error(error.message || "Failed to start election"),
+    onError: (error) => {
+      toast.error(error.message || "Failed to start election");
+      console.error("[useAdmin] Failed to start election:", error);
+    },
   });
 
   const completeElectionMutation = useMutation<
@@ -97,51 +139,68 @@ export const useAdminMutations = () => {
     number
   >({
     mutationFn: completeElection,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["elections"] });
-      toast.success("Election completed successfully.");
+    onSuccess: (data) => {
+      invalidateElections();
+      toast.success(`Election "${data.name}" completed successfully`);
+      console.log("[useAdmin] Election completed:", data);
     },
-    onError: (error) =>
-      toast.error(error.message || "Failed to complete election"),
+    onError: (error) => {
+      toast.error(error.message || "Failed to complete election");
+      console.error("[useAdmin] Failed to complete election:", error);
+    },
   });
 
   const startPollMutation = useMutation<PollResponseDTO, AppError, number>({
     mutationFn: startPoll,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["polls"] });
-      toast.success("Poll started successfully.");
+    onSuccess: (data) => {
+      invalidatePolls();
+      toast.success(`Poll "${data.name}" started successfully`);
+      console.log("[useAdmin] Poll started:", data);
     },
-    onError: (error) => toast.error(error.message || "Failed to start poll"),
+    onError: (error) => {
+      toast.error(error.message || "Failed to start poll");
+      console.error("[useAdmin] Failed to start poll:", error);
+    },
   });
 
   const completePollMutation = useMutation<PollResponseDTO, AppError, number>({
     mutationFn: completePoll,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["polls"] });
-      toast.success("Poll completed successfully.");
+    onSuccess: (data) => {
+      invalidatePolls();
+      toast.success(`Poll "${data.name}" completed successfully`);
+      console.log("[useAdmin] Poll completed:", data);
     },
-    onError: (error) => toast.error(error.message || "Failed to complete poll"),
+    onError: (error) => {
+      toast.error(error.message || "Failed to complete poll");
+      console.error("[useAdmin] Failed to complete poll:", error);
+    },
   });
 
   return {
     createElection: createElectionMutation.mutate,
-    createElectionAsync: createElectionMutation.mutateAsync,
     isCreatingElection: createElectionMutation.isPending,
+    createElectionError: createElectionMutation.error,
+    createElectionResponse: createElectionMutation.data,
 
     createPoll: createPollMutation.mutate,
-    createPollAsync: createPollMutation.mutateAsync,
     isCreatingPoll: createPollMutation.isPending,
+    createPollError: createPollMutation.error,
+    createPollResponse: createPollMutation.data,
 
     startElection: startElectionMutation.mutate,
     isStartingElection: startElectionMutation.isPending,
+    startElectionError: startElectionMutation.error,
 
     completeElection: completeElectionMutation.mutate,
     isCompletingElection: completeElectionMutation.isPending,
+    completeElectionError: completeElectionMutation.error,
 
     startPoll: startPollMutation.mutate,
     isStartingPoll: startPollMutation.isPending,
+    startPollError: startPollMutation.error,
 
     completePoll: completePollMutation.mutate,
     isCompletingPoll: completePollMutation.isPending,
+    completePollError: completePollMutation.error,
   };
 };

@@ -22,7 +22,7 @@ namespace NeoVoting.API.Filters
                         var numericValue = (int)enumValue;
 
                         // Formats it neatly as "Name (Value)" or just injects the descriptive text
-                        schema.Enum.Add(new OpenApiString($"{name} = {numericValue}"));
+                        schema.Enum.Add(new OpenApiString($"{name}"));
                     });
             }
         }

@@ -1,15 +1,14 @@
-import type { Role } from "../types/auth.types";
-//export type Role = "Admin" | "Voter" | "Candidate";
+import type { RoleType } from "../types/common.types";
 
 export type UserClaims = {
-  role: Role;
+  role: RoleType;
   appUserId: number;
   accountId?: number | null;
   username: string;
 };
 
 // Map each role to its dedicated home portal
-export const ROLE_HOME: Record<Role, string> = {
+export const ROLE_HOME: Record<RoleType, string> = {
   Admin: "/admin",
   Voter: "/voter",
   Candidate: "/candidate",
@@ -36,7 +35,7 @@ export const decodeUser = (token: string): UserClaims | null => {
     const role = (payload["role"] ||
       payload[
         "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
-      ]) as Role;
+      ]) as RoleType;
 
     // 2. Username
     const username =
