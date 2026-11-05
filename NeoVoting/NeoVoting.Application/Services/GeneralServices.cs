@@ -4,7 +4,6 @@ using NeoVoting.Application.ResponseDTOs.AdminDTOs;
 using NeoVoting.Application.ResponseDTOs.GeneralDTOs;
 using NeoVoting.Application.ResponseDTOs.VoterDTOs;
 using NeoVoting.Application.ServicesContracts;
-using NeoVoting.Domain.Entities;
 using NeoVoting.Domain.Enums;
 using NeoVoting.Domain.RepositoryContracts;
 using NeoVoting.Domain.ResultErrorDomain;
@@ -12,7 +11,7 @@ using NeoVoting.Domain.ResultErrorDomain;
 namespace NeoVoting.Application.Services
 {
     public class GeneralServices : IGeneralServices
-    {   
+    {
         private readonly IElectionRepository _electionRepository;
 
         private readonly IPollRepository _pollRepository;
@@ -32,7 +31,6 @@ namespace NeoVoting.Application.Services
             _candidateProfileRepository = candidateProfileRepository;
             _logger = logger;
         }
-
 
         public async Task<Result<Election_ResponseDTO>> GetActiveElectionAsync()
         {
@@ -67,7 +65,7 @@ namespace NeoVoting.Application.Services
                 return Result<PagedResult<CandidateProfile_ResponseDTO>>.Failure(Error.NotFound(nameof(ProblemDetails404ErrorTypes.Election_NotFound), "Election not found."));
             }
 
-            if(election.Status != StatusEnum.Completed)
+            if (election.Status != StatusEnum.Completed)
             {
                 return Result<PagedResult<CandidateProfile_ResponseDTO>>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.Election_NotComplete), "Election has not completed yet. Results are not available."));
             }
@@ -79,7 +77,6 @@ namespace NeoVoting.Application.Services
             }
             if (pageSize < 1)
             {
-
                 return Result<PagedResult<CandidateProfile_ResponseDTO>>.Failure(
                     Error.Validation(nameof(ProblemDetails400ErrorTypes.PagingInvalidParameters), "PageSize must be greater than 0."));
             }
@@ -93,7 +90,6 @@ namespace NeoVoting.Application.Services
             int totalCount = await _candidateProfileRepository.CountByElectionIdAsync(electionId);
 
             var pagedLogs = await _voteRepository.GetPagedCandidatesProfilesResultsAsync(electionId, pageNumber, pageSize);
-
 
             var responseDTOs = pagedLogs.Select(log => log.ToCandidateProfileResultsResponse()).ToList();
             var pagedResult = new PagedResult<CandidateProfile_ResponseDTO>
@@ -117,7 +113,6 @@ namespace NeoVoting.Application.Services
             }
             if (pageSize < 1)
             {
-
                 return Result<PagedResult<Election_ResponseDTO>>.Failure(
                     Error.Validation(nameof(ProblemDetails400ErrorTypes.PagingInvalidParameters), "PageSize must be greater than 0."));
             }
@@ -131,7 +126,6 @@ namespace NeoVoting.Application.Services
             int totalCount = await _electionRepository.CountAsync();
 
             var pagedLogs = await _electionRepository.GetPagedAsync(pageNumber, pageSize);
-
 
             var responseDTOs = pagedLogs.Select(log => log.ToElectionResponse()).ToList();
             var pagedResult = new PagedResult<Election_ResponseDTO>
@@ -152,12 +146,10 @@ namespace NeoVoting.Application.Services
             if (election == null)
             {
                 return Result<PagedResult<ElectionVoteLog_ResponseDTO>>.Failure(Error.NotFound(nameof(ProblemDetails404ErrorTypes.Election_NotFound), "Election not found."));
-
             }
             if (election.Status == StatusEnum.Upcoming)
             {
                 return Result<PagedResult<ElectionVoteLog_ResponseDTO>>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.ElectionInvalidState), "Election has not started yet. Results are not available."));
-
             }
             if (pageNumber < 1)
             {
@@ -166,7 +158,6 @@ namespace NeoVoting.Application.Services
             }
             if (pageSize < 1)
             {
-
                 return Result<PagedResult<ElectionVoteLog_ResponseDTO>>.Failure(
                     Error.Validation(nameof(ProblemDetails400ErrorTypes.PagingInvalidParameters), "PageSize must be greater than 0."));
             }
@@ -181,14 +172,11 @@ namespace NeoVoting.Application.Services
 
             var pagedLogs = await _voteRepository.GetPagedByElectionIdAsync(electionId, pageNumber, pageSize);
 
-
-
             var responseDTOs = pagedLogs.Select(log => new ElectionVoteLog_ResponseDTO
             {
                 VoteId = log.Id,
                 TimestampUTC = log.TimestampUTC
             }).ToList();
-
 
             var pagedResult = new PagedResult<ElectionVoteLog_ResponseDTO>
             {
@@ -211,7 +199,6 @@ namespace NeoVoting.Application.Services
             }
             if (pageSize < 1)
             {
-
                 return Result<PagedResult<Poll_ResponseDTO>>.Failure(
                     Error.Validation(nameof(ProblemDetails400ErrorTypes.PagingInvalidParameters), "PageSize must be greater than 0."));
             }
@@ -225,7 +212,6 @@ namespace NeoVoting.Application.Services
             int totalCount = await _pollRepository.CountAsync();
 
             var pagedLogs = await _pollRepository.GetPagedAsync(pageNumber, pageSize);
-
 
             var responseDTOs = pagedLogs.Select(log => log.ToPollResponse()).ToList();
             var pagedResult = new PagedResult<Poll_ResponseDTO>
@@ -246,12 +232,10 @@ namespace NeoVoting.Application.Services
             if (poll == null)
             {
                 return Result<PagedResult<PollVoteLog_ResponseDTO>>.Failure(Error.NotFound(nameof(ProblemDetails404ErrorTypes.Poll_NotFound), "Poll not found."));
-
             }
-            if (poll.Status == StatusEnum.Upcoming )
+            if (poll.Status == StatusEnum.Upcoming)
             {
                 return Result<PagedResult<PollVoteLog_ResponseDTO>>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.PollInvalidState), "Poll has not started yet. Results are not available."));
-
             }
             if (pageNumber < 1)
             {
@@ -260,7 +244,6 @@ namespace NeoVoting.Application.Services
             }
             if (pageSize < 1)
             {
-
                 return Result<PagedResult<PollVoteLog_ResponseDTO>>.Failure(
                     Error.Validation(nameof(ProblemDetails400ErrorTypes.PagingInvalidParameters), "PageSize must be greater than 0."));
             }
@@ -274,8 +257,6 @@ namespace NeoVoting.Application.Services
             int totalCount = await _pollVoteRepository.CountByPollIdAsync(pollId);
 
             var pagedLogs = await _pollVoteRepository.GetPagedByPollIdAsync(pollId, pageNumber, pageSize);
-
-
 
             var responseDTOs = pagedLogs.Select(log => new PollVoteLog_ResponseDTO
             {
@@ -294,8 +275,6 @@ namespace NeoVoting.Application.Services
             return Result<PagedResult<PollVoteLog_ResponseDTO>>.Success(pagedResult);
         }
 
-
-
         public async Task<Result<Poll_ResponseDTO>> GetPollResultsAsync(int pollId)
         {
             _logger.LogInformation("Retrieving poll results for poll {PollId}.", pollId);
@@ -303,19 +282,16 @@ namespace NeoVoting.Application.Services
             if (poll == null)
             {
                 return Result<Poll_ResponseDTO>.Failure(Error.NotFound(nameof(ProblemDetails404ErrorTypes.Poll_NotFound), "Poll not found."));
-
             }
             if (poll.Status != StatusEnum.Completed)
             {
                 return Result<Poll_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.PollNotComplete), "Poll has not ended yet. Results are not available."));
-
             }
 
             var pollResults = await _pollVoteRepository.GetResultsAsyncByPollId(pollId);
             var responseDTO = poll.ToPollResponse(pollResults);
 
             return Result<Poll_ResponseDTO>.Success(responseDTO);
-
         }
     }
 }

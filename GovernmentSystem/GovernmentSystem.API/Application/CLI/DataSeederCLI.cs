@@ -260,8 +260,7 @@ namespace GovernmentSystem.API.Application.CLI
     "Zaitoun", "Zakhour", "Zein", "Zgheib"
 };
 
-
-        List<string> nationalIdsC = new List<string>
+        private List<string> nationalIdsC = new List<string>
 {
     "NI-KT2M2166-J4HL",
     "NI-MY1F2189-PBCR",
@@ -365,7 +364,7 @@ namespace GovernmentSystem.API.Application.CLI
     "NI-SA4M2371-WFZY"
 };
 
-        List<string> nationalIdsV = new List<string>
+        private List<string> nationalIdsV = new List<string>
 {
     "NI-RO2M9182-XK94",
     "NI-RA5F2140-YH9T",

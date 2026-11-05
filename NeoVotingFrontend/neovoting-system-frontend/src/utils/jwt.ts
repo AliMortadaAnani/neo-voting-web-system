@@ -2,8 +2,8 @@ import type { RoleType } from "../types/common.types";
 
 export type UserClaims = {
   role: RoleType;
-  appUserId: number;
-  accountId?: number | null;
+  appUserId: number; // all users must have an application user ID
+  accountId?: number | null; // only voters and candidates have an account ID, admins do not
   username: string;
 };
 

@@ -103,21 +103,21 @@ namespace NeoVoting.Application.Services
         {
             _logger.LogInformation("Creating election with name {ElectionName}.", dto.Name);
 
-            if(await _electionRepository.IsActiveElectionExistsAsync())
+            if (await _electionRepository.IsActiveElectionExistsAsync())
             {
-                return Result<Election_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.ElectionAlreadyActive),"An active election already exists. Cannot create a new election."));
+                return Result<Election_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.ElectionAlreadyActive), "An active election already exists. Cannot create a new election."));
             }
-            if(await _pollRepository.IsActivePollExistsAsync())
+            if (await _pollRepository.IsActivePollExistsAsync())
             {
                 return Result<Election_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.PollAlreadyActive), "An active poll already exists. Cannot create a new election."));
             }
 
-            if(await _electionRepository.IsElectionNameExistsAsync(dto.Name!))
+            if (await _electionRepository.IsElectionNameExistsAsync(dto.Name!))
             {
                 return Result<Election_ResponseDTO>.Failure(Error.Conflict(nameof(ProblemDetails409ErrorTypes.Election_DuplicateName), "An election with the same name already exists. Cannot create a new election."));
             }
 
-            var election = Election.Create(dto.Name!,dto.NominationStartDate!.Value,                dto.NominationEndDate!.Value,
+            var election = Election.Create(dto.Name!, dto.NominationStartDate!.Value, dto.NominationEndDate!.Value,
                 dto.VotingStartDate!.Value, dto.VotingEndDate!.Value);
 
             _electionRepository.Add(election);
@@ -125,7 +125,7 @@ namespace NeoVoting.Application.Services
             await _unitOfWork.SaveChangesAsync();
 
             var addedElection = await _electionRepository.GetByIdAsync(election.Id);
-            if(addedElection == null)
+            if (addedElection == null)
             {
                 return Result<Election_ResponseDTO>.Failure(Error.Failure(nameof(ProblemDetails500ErrorTypes.Server_Error), "Failed to retrieve the created election."));
             }
@@ -160,7 +160,6 @@ namespace NeoVoting.Application.Services
                 return Result<Poll_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.PollInvalidAnswers), "Poll answers cannot contain identical duplicate strings."));
             }
 
-
             if (await _pollRepository.IsActivePollExistsAsync())
             {
                 return Result<Poll_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.PollAlreadyActive), "An active poll already exists. Cannot create a new poll."));
@@ -175,7 +174,7 @@ namespace NeoVoting.Application.Services
                 return Result<Poll_ResponseDTO>.Failure(Error.Conflict(nameof(ProblemDetails409ErrorTypes.Poll_DuplicateName), "An poll with the same name already exists. Cannot create a new poll."));
             }
 
-            var poll = Poll.Create(dto.Name!, dto.Question! ,dto.StartDate!.Value, dto.EndDate!.Value);
+            var poll = Poll.Create(dto.Name!, dto.Question!, dto.StartDate!.Value, dto.EndDate!.Value);
 
             foreach (var answer in dto.Answers!)
             {
@@ -192,7 +191,6 @@ namespace NeoVoting.Application.Services
                 return Result<Poll_ResponseDTO>.Failure(Error.Failure(nameof(ProblemDetails500ErrorTypes.Server_Error), "Failed to retrieve the created poll."));
             }
             var responseDTO = addedPoll.ToPollResponse();
-
 
             int adminId = (int)_currentUserServices.ApplicationUserId!;
             string username = _currentUserServices.UserName!;
@@ -234,7 +232,6 @@ namespace NeoVoting.Application.Services
 
             var pagedLogs = await _systemAuditLogRepository.GetPagedAsync(actionTypesEnum, adminId, pageNumber, pageSize);
 
-
             var responseDTOs = pagedLogs.Select(log => log.ToSystemAuditLogResponse()).ToList();
             var pagedResult = new PagedResult<SystemAuditLog_ResponseDTO>
             {
@@ -246,7 +243,6 @@ namespace NeoVoting.Application.Services
 
             _logger.LogInformation("Paged system audit logs retrieved successfully for action filter {ActionType}, admin filter {AdminId}.", actionTypesEnum, adminId);
             return Result<PagedResult<SystemAuditLog_ResponseDTO>>.Success(pagedResult);
-
         }
 
         public async Task<Result<Election_ResponseDTO>> StartElectionAsync(int electionId)
@@ -260,7 +256,7 @@ namespace NeoVoting.Application.Services
                 return Result<Election_ResponseDTO>.Failure(Error.NotFound(nameof(ProblemDetails404ErrorTypes.Election_NotFound), "Election not found."));
             }
 
-            if(election.Status != StatusEnum.Upcoming)
+            if (election.Status != StatusEnum.Upcoming)
             {
                 _logger.LogWarning("Election {ElectionId} cannot be started because its status is {CurrentStatus}.", electionId, election.Status);
                 return Result<Election_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.ElectionInvalidState), "Election is not in the upcoming phase and cannot be started."));
@@ -283,7 +279,6 @@ namespace NeoVoting.Application.Services
 
             _logger.LogInformation("Election {ElectionId} started successfully.", electionId);
             return Result<Election_ResponseDTO>.Success(responseDTO);
-
         }
 
         public async Task<Result<Poll_ResponseDTO>> StartPollAsync(int pollId)

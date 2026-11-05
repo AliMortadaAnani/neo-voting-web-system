@@ -91,7 +91,6 @@ namespace NeoVoting.Application.ResponseDTOs
                 VotesCount = profileResults.TotalVotes
             };
 
-            
             return dto;
         }
 

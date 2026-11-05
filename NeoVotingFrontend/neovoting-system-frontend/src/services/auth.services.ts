@@ -8,14 +8,14 @@ import type {
 
 export const login = async (dto: LoginRequestDTO): Promise<AuthResponseDTO> => {
   console.log("[Auth] Login started:", { userName: dto.userName });
-  const res = await api.post<AuthResponseDTO>("/Auth/login", dto);
+  const res = await api.post<AuthResponseDTO>("/Auth/cookies/login", dto);
   console.log("[Auth] Login completed, response:", res.data);
   return res.data;
 };
 
 export const logout = async (): Promise<boolean> => {
   console.log("[Auth] Logout started");
-  const res = await api.post<boolean>("/Auth/logout");
+  const res = await api.post<boolean>("/Auth/cookies/logout");
   console.log("[Auth] Logout completed, response:", res.data);
   return res.data;
 };
@@ -25,7 +25,10 @@ export const refreshToken = async (dto?: {
   accessToken?: string;
 }): Promise<AuthResponseDTO> => {
   console.log("[Auth] Refresh token requested");
-  const res = await api.post<AuthResponseDTO>("/Auth/refresh-token", dto ?? {});
+  const res = await api.post<AuthResponseDTO>(
+    "/Auth/cookies/refresh-token",
+    dto ?? {},
+  );
   console.log("[Auth] Refresh token completed, response:", res.data);
   return res.data;
 };
@@ -51,5 +54,21 @@ export const registerCandidate = async (
     dto,
   );
   console.log("[Auth] Candidate registered, response:", res.data);
+  return res.data;
+};
+
+////
+export const testAdminEndpoint = async (): Promise<string> => {
+  const res = await api.get<string>("/Auth/test-admin");
+  return res.data;
+};
+
+export const testVoterEndpoint = async (): Promise<string> => {
+  const res = await api.get<string>("/Auth/test-voter");
+  return res.data;
+};
+
+export const testCandidateEndpoint = async (): Promise<string> => {
+  const res = await api.get<string>("/Auth/test-candidate");
   return res.data;
 };

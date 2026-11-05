@@ -23,57 +23,73 @@ import {
   getPagedCandidateResultsForElection,
 } from "../services/general.services";
 
-// --- Query Key Factory ---
+// --- Query Key Factory (Flat & Direct) ---
 export const generalKeys = {
-  all: ["general"] as const,
-  elections: () => [...generalKeys.all, "elections"] as const,
-  activeElection: () => [...generalKeys.elections(), "active"] as const,
+  // Active items
+  activeElection: () => ["general", "elections", "active"] as const,
+  activePoll: () => ["general", "polls", "active"] as const,
+
+  // Whole lists (invalidation targets)
+  electionsLists: () => ["general", "elections", "list"] as const,
+  pollsLists: () => ["general", "polls", "list"] as const,
+
+  // Paged lists (cache keys)
   electionsList: (page: number, pageSize: number) =>
-    [...generalKeys.elections(), "list", { page, pageSize }] as const,
-  polls: () => [...generalKeys.all, "polls"] as const,
-  activePoll: () => [...generalKeys.polls(), "active"] as const,
+    ["general", "elections", "list", { page, pageSize }] as const,
   pollsList: (page: number, pageSize: number) =>
-    [...generalKeys.polls(), "list", { page, pageSize }] as const,
+    ["general", "polls", "list", { page, pageSize }] as const,
+
+  // Single candidate profile
   candidateProfile: (electionId: number, candidateId: number) =>
-    [...generalKeys.all, "candidate-profile", electionId, candidateId] as const,
+    ["general", "candidate-profile", electionId, candidateId] as const,
+
+  // Nominated candidates: invalidation target (all pages) & query cache key
+  nominatedCandidatesByElection: (electionId: number) =>
+    ["general", "nominated-candidates", electionId] as const,
   nominatedCandidates: (
     electionId: number,
     pageNumber: number,
     pageSize: number,
   ) =>
     [
-      ...generalKeys.all,
+      "general",
       "nominated-candidates",
       electionId,
       { pageNumber, pageSize },
     ] as const,
+
+  // Election vote logs: invalidation target (all pages) & query cache key
+  electionVoteLogsByElection: (electionId: number) =>
+    ["general", "election-vote-logs", electionId] as const,
   electionVoteLogs: (
     electionId: number,
     pageNumber: number,
     pageSize: number,
   ) =>
     [
-      ...generalKeys.all,
+      "general",
       "election-vote-logs",
       electionId,
       { pageNumber, pageSize },
     ] as const,
+
+  // Poll vote logs: invalidation target (all pages) & query cache key
+  pollVoteLogsByPoll: (pollId: number) =>
+    ["general", "poll-vote-logs", pollId] as const,
   pollVoteLogs: (pollId: number, pageNumber: number, pageSize: number) =>
-    [
-      ...generalKeys.all,
-      "poll-vote-logs",
-      pollId,
-      { pageNumber, pageSize },
-    ] as const,
+    ["general", "poll-vote-logs", pollId, { pageNumber, pageSize }] as const,
+
+  // Results
   pollResults: (pollId: number) =>
-    [...generalKeys.polls(), "results", pollId] as const,
+    ["general", "polls", "results", pollId] as const,
   candidateResults: (
     electionId: number,
     pageNumber: number,
     pageSize: number,
   ) =>
     [
-      ...generalKeys.elections(),
+      "general",
+      "elections",
       "candidate-results",
       electionId,
       { pageNumber, pageSize },

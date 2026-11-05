@@ -6,7 +6,6 @@ namespace GovernmentSystem.API.Application.CLI
 {
     public class AdminOperationsCLI
     {
-        
         public static async Task SeedAdminUser(IServiceProvider serviceProvider)
         {
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();

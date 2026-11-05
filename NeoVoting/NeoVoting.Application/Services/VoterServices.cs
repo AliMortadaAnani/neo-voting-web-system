@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using NeoVoting.Application.RequestDTOs.VoterDTOs;
 using NeoVoting.Application.ResponseDTOs;
-using NeoVoting.Application.ResponseDTOs.AdminDTOs;
 using NeoVoting.Application.ResponseDTOs.GeneralDTOs;
 using NeoVoting.Application.ResponseDTOs.VoterDTOs;
 using NeoVoting.Application.ServicesContracts;
@@ -57,25 +56,21 @@ namespace NeoVoting.Application.Services
                 return Result<ElectionVoteLog_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.ElectionInvalidState), "Election is not in voting phase."));
             }
 
-
-
-            if(! await _candidateProfileRepository.IsCandidateProfileExistsInElectionAsync((int)voter_Cast_In_Election_RequestDTO.SelectedCandidateProfileId!, electionId))
+            if (!await _candidateProfileRepository.IsCandidateProfileExistsInElectionAsync((int)voter_Cast_In_Election_RequestDTO.SelectedCandidateProfileId!, electionId))
             {
                 return Result<ElectionVoteLog_ResponseDTO>.Failure(Error.NotFound(nameof(ProblemDetails404ErrorTypes.CandidateProfile_NotFound), "Selected candidate profile not found in this election."));
             }
 
             int currentUserId = (int)_currentUserServices.AccountId!;
 
-            if(await _eventParticipationRepository.HasVoterVotedByVoterIdAndElectionIdAsync(currentUserId, electionId))
+            if (await _eventParticipationRepository.HasVoterVotedByVoterIdAndElectionIdAsync(currentUserId, electionId))
             {
                 return Result<ElectionVoteLog_ResponseDTO>.Failure(Error.Conflict(nameof(ProblemDetails409ErrorTypes.Voter_AlreadyVoted), "User had already participated in this election."));
             }
 
-            
-
             var vote = Vote.Create
                 (
-                electionId, 
+                electionId,
                 (int)voter_Cast_In_Election_RequestDTO.SelectedCandidateProfileId!
                 );
 
@@ -88,7 +83,7 @@ namespace NeoVoting.Application.Services
 
             var addedVote = await _voteRepository.GetByIdAsync(vote.Id);
 
-            if(addedVote == null)
+            if (addedVote == null)
             {
                 return Result<ElectionVoteLog_ResponseDTO>.Failure(Error.Failure(nameof(ProblemDetails500ErrorTypes.Server_Error), "Vote creation failed."));
             }
@@ -100,7 +95,6 @@ namespace NeoVoting.Application.Services
             };
 
             return Result<ElectionVoteLog_ResponseDTO>.Success(responseDTO);
-
         }
 
         public async Task<Result<PollVoteLog_ResponseDTO>> CastVoteInPollAsync(int pollId, Voter_Cast_In_Poll_RequestDTO voter_Cast_In_Poll_RequestDTO)
@@ -117,7 +111,7 @@ namespace NeoVoting.Application.Services
                 return Result<PollVoteLog_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.PollInvalidState), "Poll is not in voting phase."));
             }
 
-            if(!await _pollVoteRepository.IsPollAnswerExistByIdInPoll((int)voter_Cast_In_Poll_RequestDTO.SelectedPollAnswerId!, pollId))
+            if (!await _pollVoteRepository.IsPollAnswerExistByIdInPoll((int)voter_Cast_In_Poll_RequestDTO.SelectedPollAnswerId!, pollId))
             {
                 return Result<PollVoteLog_ResponseDTO>.Failure(Error.NotFound(nameof(ProblemDetails404ErrorTypes.PollAnswer_NotFound), "Selected poll answer not found in this poll."));
             }
@@ -155,7 +149,6 @@ namespace NeoVoting.Application.Services
             };
 
             return Result<PollVoteLog_ResponseDTO>.Success(responseDTO);
-
         }
 
         public async Task<Result<PagedResult<CandidateProfile_ResponseDTO>>> GetPagedNominatedCandidatesProfilesForElectionAsync(int electionId, int pageNumber, int pageSize)
@@ -174,7 +167,6 @@ namespace NeoVoting.Application.Services
             }
             if (pageSize < 1)
             {
-
                 return Result<PagedResult<CandidateProfile_ResponseDTO>>.Failure(
                     Error.Validation(nameof(ProblemDetails400ErrorTypes.PagingInvalidParameters), "PageSize must be greater than 0."));
             }
@@ -188,7 +180,6 @@ namespace NeoVoting.Application.Services
             int totalCount = await _candidateProfileRepository.CountByElectionIdAsync(electionId);
 
             var pagedLogs = await _candidateProfileRepository.GetPagedByElectionIdAsync(electionId, pageNumber, pageSize);
-
 
             var responseDTOs = pagedLogs.Select(log => log.ToCandidateProfileResponse(null)).ToList();
             var pagedResult = new PagedResult<CandidateProfile_ResponseDTO>
@@ -211,7 +202,7 @@ namespace NeoVoting.Application.Services
                 return Result<bool>.Failure(Error.NotFound(nameof(ProblemDetails404ErrorTypes.Election_NotFound), "Election not found."));
             }
 
-            if(election.Status != StatusEnum.Voting)
+            if (election.Status != StatusEnum.Voting)
             {
                 return Result<bool>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.ElectionInvalidState), "Election is not in voting phase."));
             }
@@ -221,10 +212,6 @@ namespace NeoVoting.Application.Services
             {
                 return Result<bool>.Success(true);
             }
-
-
-
-            
 
             return Result<bool>.Success(false);
         }

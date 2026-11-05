@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using NeoVoting.Application.ResponseDTOs.GeneralDTOs;
 using NeoVoting.Application.ServicesContracts;
 using NeoVoting.Domain.Enums;
@@ -41,8 +40,5 @@ namespace NeoVoting.API.Controllers
             }
             return HandleResult(result, result.IsSuccess);
         }
-
-
-        
     }
 }

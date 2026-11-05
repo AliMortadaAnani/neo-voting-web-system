@@ -1,10 +1,12 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
+import { toast } from "react-hot-toast";
 import {
   clearAccessToken,
   getAccessToken,
   setAccessToken,
 } from "../utils/token";
 
+// Standard ProblemDetails contract from ASP.NET / FluentValidation
 export type ProblemDetails = {
   type?: string;
   title?: string;
@@ -15,37 +17,47 @@ export type ProblemDetails = {
   traceId?: string;
 };
 
+// Application-level normalized error extending JavaScript Error
 export type AppError = Error & {
   code?: string;
   status?: number;
   errors?: Record<string, string[]>;
 };
 
-// Base Axios instance
+// 1. Base Axios Instance
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:7057/api",
-  withCredentials: true, // Globally allow cookies (accepts Set-Cookie & sends cookies)
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-// 1. Request Interceptor: Attach Bearer token to all outgoing requests if present
+// 2. Request Interceptor: Centralized header & cookie attachment
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  // A. Attach JWT Bearer token if present
   const token = getAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
+  // B. Attach cookies ONLY to endpoints under /cookies/ (login, refresh-token, logout)
+  const url = (config.url || "").toLowerCase();
+  config.withCredentials = url.includes("/cookies/");
+
   return config;
 });
 
+// 3. Response Interceptor: Seamless refresh on 401 & Unified Error Normalization
 api.interceptors.response.use(
-  // Standard approach: passes through the full AxiosResponse
-  (response) => response,
+  (response) => {
+    console.log("[api] Response received:", response);
+    return response;
+  },
 
   async (error) => {
-    // no response from the server => a network error or server is offline
-    //caused by the server being offline, CORS, ip whitelisting ...
+    console.log("[api] Error response received:", error);
+
+    // Network / Offline error
     if (!error.response) {
       const message = "Network error: Server is offline or unreachable.";
 
@@ -54,6 +66,7 @@ api.interceptors.response.use(
       offlineError.status = 0;
       offlineError.errors = {};
 
+      toast.error(message);
       return Promise.reject(offlineError);
     }
 
@@ -64,31 +77,27 @@ api.interceptors.response.use(
     const status = error.response.status;
     const url = (originalRequest.url || "").toLowerCase();
 
-    // The ONLY two endpoints that must never trigger a refresh:
-    // 1. /Auth/login (bad credentials is not an expired session)
-    // 2. /Auth/refresh-token (prevents infinite refresh loops)
-    // 3. /Auth/register (new user registration)
-
-    // all these returning 401, means user credentials are invalid, so we should not attempt to refresh the token
-
+    // Endpoints that must never attempt a refresh on 401:
+    // Any endpoint under /cookies/ (login, refresh-token, logout) and user registration
     const isAuthEndpoint =
-      url.includes("/auth/login") ||
-      url.includes("/auth/refresh-token") ||
-      url.includes("/auth/register");
+      url.includes("/cookies/") || url.includes("/auth/register");
 
-    //If 401 on any protected action and we haven't retried yet:
+    // 4. On 401 for protected business routes, attempt silent refresh ONCE:
     if (status === 401 && !isAuthEndpoint && !originalRequest._retry) {
-      originalRequest._retry = true; // Stamp: "Tried once"
+      originalRequest._retry = true;
 
       try {
+        console.log(
+          "[api] 401 encountered on protected action. Attempting silent refresh...",
+        );
         const expiredToken = getAccessToken();
 
-        // Call /Auth/refresh-token with expired token header + refresh cookie
+        // Call the new cookies refresh endpoint
         const refreshResponse = await axios.post<{ accessToken: string }>(
-          `${api.defaults.baseURL}/Auth/refresh-token`,
+          `${api.defaults.baseURL}/Auth/cookies/refresh-token`,
           {},
           {
-            withCredentials: true,
+            withCredentials: true, // Sends the refresh cookie & accepts rotated cookie
             headers: {
               Authorization: expiredToken ? `Bearer ${expiredToken}` : "",
             },
@@ -96,32 +105,37 @@ api.interceptors.response.use(
         );
 
         const newAccessToken = refreshResponse.data.accessToken;
+        console.log(
+          "[api] Silent refresh succeeded. Updating token and retrying request.",
+        );
 
-        // Save new token in localStorage & update failed request header
+        // Save new token to storage
         setAccessToken(newAccessToken);
-        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
 
-        // Re-execute original request seamlessly
-        return api(originalRequest); //_retry flag is still true here,same config for the recall request, so if it fails again, it will not attempt to refresh again
+        // Update failed request authorization header and replay
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        return api(originalRequest);
       } catch (refreshError) {
-        // Refresh token expired or invalid -> clear storage and kick to /login
+        console.warn(
+          "[api] Refresh token expired or rejected. Stopping retry chain.",
+        );
         clearAccessToken();
         window.location.href = "/login";
-        return Promise.reject(refreshError);
+        // Fall through to standard error handling
       }
     }
 
+    // 5. Standard RFC 7807 ProblemDetails Error Normalization
     const problem: ProblemDetails = error.response.data || {};
 
     const fieldErrors = problem.errors
       ? Object.values(problem.errors).flat().join(" ")
-      : ""; //from ASP.NET or FluentValidation, we can have multiple errors for a single field, so we flatten them into a single string
-    //In normal cases we should not obtain this error message expect if our handling was bypassed
-    // zod and typescript should handle this before sending the request to the backend
+      : "";
 
     const message =
       fieldErrors ||
       problem.detail ||
+      problem.title ||
       problem.type ||
       "An unexpected error occurred.";
 

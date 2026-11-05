@@ -1,123 +1,87 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  type ReactNode,
-} from "react";
-
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-
-import {
-  getAccessToken,
-  setAccessToken,
-  clearAccessToken,
-} from "../utils/token";
-
-import { decodeUser, type UserClaims } from "../utils/jwt";
+import { useAuthContext } from "../contexts/AuthContext";
+import { setAccessToken, clearAccessToken } from "../utils/token";
+import { decodeUser } from "../utils/jwt";
 import { login, logout } from "../services/auth.services";
 import type { AuthResponseDTO, LoginRequestDTO } from "../types/auth.types";
 import type { AppError } from "../api/api";
 
-// --- 1. Context: Strictly stores claims ---
-
-type AuthContextType = {
-  user: UserClaims | null;
-  setUser: (user: UserClaims | null) => void;
-  isCheckingAuth: boolean;
-};
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<UserClaims | null>(null);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-
-  // Read and decode claims from localStorage on startup
-  useEffect(() => {
-    const token = getAccessToken();
-
-    if (token) {
-      const claims = decodeUser(token);
-      // Valid session strictly requires a role
-      if (claims?.role) {
-        setUser(claims);
-      } else {
-        clearAccessToken();
-        setUser(null);
-      }
-    }
-
-    setIsCheckingAuth(false);
-  }, []);
-
-  return (
-    <AuthContext value={{ user, setUser, isCheckingAuth }}>
-      {children}
-    </AuthContext>
-  );
-};
-
-// --- 2. Custom Hook: Combines Claims + TanStack Mutations ---
-
 export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-
-  const { user, setUser, isCheckingAuth } = context;
+  const { user, setUser } = useAuthContext();
   const queryClient = useQueryClient();
 
-  // Login Mutation: TanStack Query handles network, loading, and error states
+  // Login Mutation: Couples storage persistence + Context update
   const loginMutation = useMutation<AuthResponseDTO, AppError, LoginRequestDTO>(
     {
       mutationFn: login,
       onSuccess: (data) => {
+        // 1. Update localStorage
         setAccessToken(data.accessToken);
-        console.log("Access Token received:", data.accessToken);
+        console.log("[useAuth] Access token saved to localStorage");
+
+        // 2. Decode claims
         const claims = decodeUser(data.accessToken);
-        console.log("Decoded JWT Claims:", claims);
+        console.log("[useAuth] Decoded JWT claims:", claims);
+
         if (!claims?.role) {
+          clearAccessToken();
+          setUser(null);
           throw new Error("Invalid token claims received from server.");
         }
 
+        // 3. Update React Context
         setUser(claims);
         toast.success(`Welcome, ${claims.username}!`);
       },
       onError: (error) => {
-        toast.error(error.message);
+        toast.error(error.message || "Invalid credentials");
+        console.error("[useAuth] Login failed:", error);
       },
     },
   );
 
-  // Logout Mutation: Clears storage, wipes memory/cache, resets claims
-  const logoutMutation = useMutation<void, AppError, void>({
+  // Logout Mutation: Couples storage clearance + Context reset + Cache wipe
+  const logoutMutation = useMutation<boolean, AppError, void>({
     mutationFn: logout,
-    onSettled: () => {
+    onSuccess: () => {
+      // 1. Clear localStorage
       clearAccessToken();
+
+      // 2. Clear React Context
       setUser(null);
+
+      // 3. Wipe all TanStack Query caches to prevent data leakage between sessions
       queryClient.clear();
+
       toast.success("Logged out successfully");
+      console.log("[useAuth] Storage, context, and query cache cleared");
+    },
+    onError: (error) => {
+      console.error(
+        "[useAuth] Server-side logout error (local session still cleared):",
+        error,
+      );
     },
   });
 
   return {
-    // Claims & Identity
+    // Identity & Claims
     user,
     role: user?.role ?? null,
-    // Strictly authenticated only if a valid role exists
     isAuthenticated: Boolean(user?.role),
-    isCheckingAuth,
 
     // Login Mutation
-    login: loginMutation.mutateAsync,
+    login: loginMutation.mutate,
     isLoggingIn: loginMutation.isPending,
+    isLoginError: loginMutation.isError,
     loginError: loginMutation.error,
+    loginResponse: loginMutation.data,
 
     // Logout Mutation
-    logout: logoutMutation.mutateAsync,
+    logout: logoutMutation.mutate,
     isLoggingOut: logoutMutation.isPending,
+    isLogoutError: logoutMutation.isError,
+    logoutError: logoutMutation.error,
   };
 };

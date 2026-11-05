@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
-using NeoVoting.Application.ResponseDTOs.GeneralDTOs;
 using NeoVoting.Application.RequestDTOs.VoterDTOs;
 using NeoVoting.Application.ResponseDTOs.VoterDTOs;
 using NeoVoting.Application.ServicesContracts;
@@ -22,8 +20,6 @@ namespace NeoVoting.API.Controllers
             _voterServices = voterServices;
             _logger = logger;
         }
-
-        
 
         [HttpPost("elections/{electionId}/vote")]
         [ProducesResponseType(typeof(ElectionVoteLog_ResponseDTO), StatusCodes.Status200OK)]
@@ -90,7 +86,7 @@ namespace NeoVoting.API.Controllers
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(NotFound404ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(BadRequest400ProblemDetails), StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> CheckVoteInPoll([FromRoute] int pollId )
+        public async Task<IActionResult> CheckVoteInPoll([FromRoute] int pollId)
         {
             _logger.LogInformation("Check vote in poll {PollId}", pollId);
             var result = await _voterServices.HasVoterCastedVoteInPollAsync(pollId);
@@ -104,12 +100,5 @@ namespace NeoVoting.API.Controllers
             }
             return HandleResult(result);
         }
-
-
-
-         
-
-
-
     }
 }

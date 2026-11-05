@@ -15,13 +15,12 @@ import {
 } from "../services/voter.services";
 import { generalKeys } from "./useGeneral";
 
-// --- Query Key Factory ---
+// --- Query Key Factory (Flat & Direct) ---
 export const voterKeys = {
-  all: ["voter"] as const,
   electionVoteStatus: (electionId: number) =>
-    [...voterKeys.all, "election-vote-status", electionId] as const,
+    ["voter", "election-vote-status", electionId] as const,
   pollVoteStatus: (pollId: number) =>
-    [...voterKeys.all, "poll-vote-status", pollId] as const,
+    ["voter", "poll-vote-status", pollId] as const,
 };
 
 // --- Check Vote Queries ---
@@ -82,13 +81,15 @@ export const useVoterMutations = () => {
   >({
     mutationFn: ({ electionId, dto }) => castVoteInElection(electionId, dto),
     onSuccess: (_, variables) => {
-      // Mark as voted in cache immediately
+      // 1. Mark as voted in cache immediately
       queryClient.setQueryData(
         voterKeys.electionVoteStatus(variables.electionId),
         true,
       );
-      // Invalidate election vote logs and results
-      queryClient.invalidateQueries({ queryKey: generalKeys.elections() });
+      // 2. Invalidate ALL vote logs for this election across all pages
+      queryClient.invalidateQueries({
+        queryKey: generalKeys.electionVoteLogsByElection(variables.electionId),
+      });
       toast.success("Election vote cast successfully!");
       console.log("[useVoter] Vote cast in election:", variables.electionId);
     },
@@ -105,13 +106,15 @@ export const useVoterMutations = () => {
   >({
     mutationFn: ({ pollId, dto }) => castVoteInPoll(pollId, dto),
     onSuccess: (_, variables) => {
-      // Mark as voted in cache immediately
+      // 1. Mark as voted in cache immediately
       queryClient.setQueryData(
         voterKeys.pollVoteStatus(variables.pollId),
         true,
       );
-      // Invalidate poll vote logs and results
-      queryClient.invalidateQueries({ queryKey: generalKeys.polls() });
+      // 2. Invalidate ALL vote logs for this poll across all pages
+      queryClient.invalidateQueries({
+        queryKey: generalKeys.pollVoteLogsByPoll(variables.pollId),
+      });
       toast.success("Poll vote cast successfully!");
       console.log("[useVoter] Vote cast in poll:", variables.pollId);
     },

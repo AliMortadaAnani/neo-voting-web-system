@@ -4,7 +4,6 @@ using GovernmentSystem.API.Application.ServicesContracts;
 using GovernmentSystem.API.Domain.ResultErrorDomain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 
 namespace GovernmentSystem.API.API.Controllers
 {
@@ -67,6 +66,5 @@ namespace GovernmentSystem.API.API.Controllers
                 _logger.LogWarning("Current user retrieval failed: {Error}", result.Error.Description);
             return HandleResult(result);
         }
-
     }
 }

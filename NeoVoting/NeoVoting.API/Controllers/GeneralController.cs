@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using NeoVoting.Application.ResponseDTOs.AdminDTOs;
 using NeoVoting.Application.ResponseDTOs.GeneralDTOs;
 using NeoVoting.Application.ResponseDTOs.VoterDTOs;
@@ -17,6 +16,7 @@ namespace NeoVoting.API.Controllers
         private readonly IGeneralServices _generalServices;
         private readonly ICandidateServices _candidateServices;
         private readonly IVoterServices _voterServices;
+
         public GeneralController(IGeneralServices generalServices, IVoterServices voterServices,
             ICandidateServices candidateServices, ILogger<GeneralController> logger)
         {

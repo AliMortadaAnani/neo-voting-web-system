@@ -6,14 +6,12 @@ using GovernmentSystem.API.Application.ResponseDTOs.VoterDTOs;
 using GovernmentSystem.API.Application.ServicesContracts;
 using GovernmentSystem.API.Domain.ResultErrorDomain;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 
 namespace GovernmentSystem.API.API.Controllers
 {
     // Route must match your IP Whitelist logic (/api/public)
     [Route("api/public")]
     [ApiKeyAuth] //  Secured by API Key
-    //[EnableRateLimiting("ApiKeyLimiter")]
     public class NeoVotingController : ApiController
     {
         private readonly IVoterServices _voterServices;

@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using NeoVoting.Application.RequestDTOs.CandidateDTOs;
 using NeoVoting.Application.ResponseDTOs;
-using NeoVoting.Application.ResponseDTOs.AdminDTOs;
 using NeoVoting.Application.ResponseDTOs.GeneralDTOs;
 using NeoVoting.Application.ServicesContracts;
 using NeoVoting.Domain.Entities;
@@ -12,7 +11,7 @@ using NeoVoting.Domain.ResultErrorDomain;
 namespace NeoVoting.Application.Services
 {
     public class CandidateServices : ICandidateServices
-    {   
+    {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICandidateProfileRepository _candidateProfileRepository;
         private readonly IElectionRepository _electionRepository;
@@ -27,6 +26,7 @@ namespace NeoVoting.Application.Services
             _electionRepository = electionRepository;
             _logger = logger;
         }
+
         public async Task<Result<CandidateProfile_ResponseDTO>> CreateCandidateProfileAsync(int electionId, CandidateProfile_Create_RequestDTO candidateRequestDTO)
         {
             _logger.LogInformation("Creating candidate profile for election {ElectionId}.", electionId);
@@ -36,14 +36,14 @@ namespace NeoVoting.Application.Services
                 return Result<CandidateProfile_ResponseDTO>.Failure(Error.NotFound(nameof(ProblemDetails404ErrorTypes.Election_NotFound), "Election not found."));
             }
 
-            if(election.Status != StatusEnum.Upcoming)
+            if (election.Status != StatusEnum.Upcoming)
             {
                 return Result<CandidateProfile_ResponseDTO>.Failure(Error.Validation(nameof(ProblemDetails400ErrorTypes.ElectionInvalidState), "Election is not in upcoming phase."));
             }
 
             int currentUserId = (int)_currentUserServices.AccountId!;
 
-            if(await _candidateProfileRepository.IsCandidateProfileExistsByCandidateIdAndElectionIdAsync(currentUserId, electionId))
+            if (await _candidateProfileRepository.IsCandidateProfileExistsByCandidateIdAndElectionIdAsync(currentUserId, electionId))
             {
                 return Result<CandidateProfile_ResponseDTO>.Failure(Error.Conflict(nameof(ProblemDetails409ErrorTypes.CandidateProfile_AlreadyExisted), "Candidate profile already exists for this user in the election."));
             }
@@ -56,7 +56,7 @@ namespace NeoVoting.Application.Services
 
             var addedProfile = await _candidateProfileRepository.GetByCandidateIdAndElectionIdAsync(currentUserId, electionId);
 
-            if(addedProfile == null)
+            if (addedProfile == null)
             {
                 return Result<CandidateProfile_ResponseDTO>.Failure(Error.Failure(nameof(ProblemDetails500ErrorTypes.Server_Error), "Failed to create candidate profile."));
             }
@@ -64,7 +64,6 @@ namespace NeoVoting.Application.Services
             var responseDTO = addedProfile!.ToCandidateProfileResponse(null);
 
             return Result<CandidateProfile_ResponseDTO>.Success(responseDTO);
-
         }
 
         public async Task<Result<CandidateProfile_ResponseDTO>> GetCandidateProfileByElectionIdAndCandidateAccountIdAsync(int electionId, int candidateId)

@@ -16,6 +16,5 @@ namespace NeoVoting.Application.ServicesContracts
         Task<Result<bool>> HasVoterCastedVoteInElectionAsync(int electionId);
 
         Task<Result<bool>> HasVoterCastedVoteInPollAsync(int pollId);
-
     }
 }

@@ -8,10 +8,13 @@ namespace NeoVoting.Domain.ResultErrorDomain
     {
         // Elections
         ElectionAlreadyActive,
+
         ElectionInvalidState,
         Election_NotComplete,
+
         // Polls
         PollAlreadyActive,
+
         PollInvalidState,
         PollNotComplete,
         PollInvalidAnswers,

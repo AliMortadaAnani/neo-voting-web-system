@@ -4,12 +4,11 @@ using GovernmentSystem.API.Application.ServicesContracts;
 using GovernmentSystem.API.Domain.ResultErrorDomain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 
 namespace GovernmentSystem.API.API.Controllers
 {
     [Authorize(Roles = "Admin")]
-   // [EnableRateLimiting("GeneralApiLimiter")]
+    // [EnableRateLimiting("GeneralApiLimiter")]
     public class CitizensController : ApiController
     {
         private readonly ICitizenServices _citizenServices;

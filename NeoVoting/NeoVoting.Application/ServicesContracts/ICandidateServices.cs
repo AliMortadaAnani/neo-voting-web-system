@@ -8,6 +8,6 @@ namespace NeoVoting.Application.ServicesContracts
     {
         Task<Result<CandidateProfile_ResponseDTO>> CreateCandidateProfileAsync(int electionId, CandidateProfile_Create_RequestDTO candidateRequestDTO);
 
-        Task<Result<CandidateProfile_ResponseDTO>> GetCandidateProfileByElectionIdAndCandidateAccountIdAsync(int electionId,int candidateId);
+        Task<Result<CandidateProfile_ResponseDTO>> GetCandidateProfileByElectionIdAndCandidateAccountIdAsync(int electionId, int candidateId);
     }
 }

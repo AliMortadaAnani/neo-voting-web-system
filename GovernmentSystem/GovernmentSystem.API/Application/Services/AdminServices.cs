@@ -15,7 +15,6 @@ namespace GovernmentSystem.API.Application.ResponseDTOs.Admin
 
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-       
         public AdminServices(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager, IHttpContextAccessor httpContextAccessor, ILogger<AdminServices> logger)
         {
             _signInManager = signInManager;

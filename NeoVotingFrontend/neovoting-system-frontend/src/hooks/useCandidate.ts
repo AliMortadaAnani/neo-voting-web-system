@@ -8,11 +8,6 @@ import type {
 import { createCandidateProfile } from "../services/candidate.services";
 import { generalKeys } from "./useGeneral";
 
-// --- Query Key Factory ---
-export const candidateKeys = {
-  all: ["candidate"] as const,
-};
-
 export const useCandidateMutations = () => {
   const queryClient = useQueryClient();
 
@@ -24,13 +19,10 @@ export const useCandidateMutations = () => {
     mutationFn: ({ electionId, dto }) =>
       createCandidateProfile(electionId, dto),
     onSuccess: (data, variables) => {
+      // Invalidate all nominated candidate records for this election ID
       queryClient.invalidateQueries({
-        queryKey: generalKeys.nominatedCandidates(variables.electionId, 1, 10),
-      });
-      queryClient.invalidateQueries({
-        queryKey: generalKeys.candidateProfile(
+        queryKey: generalKeys.nominatedCandidatesByElection(
           variables.electionId,
-          data.candidateAccountId,
         ),
       });
       toast.success("Nomination profile submitted successfully!");

@@ -42,5 +42,4 @@ app.MapControllers();
 
 app.Logger.LogInformation("GovernmentSystem API has started and is listening for requests.");
 
-
 app.Run();

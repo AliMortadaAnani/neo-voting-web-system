@@ -20,7 +20,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
 using System.Security.Claims;
-using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
 namespace GovernmentSystem.API.StartupExtensions
@@ -33,7 +32,6 @@ namespace GovernmentSystem.API.StartupExtensions
         /// </summary>
         public static WebApplicationBuilder ConfigureAllServices(this WebApplicationBuilder builder)
         {
-
             builder.Logging.ClearProviders();
             builder.Logging.AddConsole();
 
@@ -161,17 +159,15 @@ namespace GovernmentSystem.API.StartupExtensions
 
         public static WebApplicationBuilder ConfigureControllers(this WebApplicationBuilder builder)
         {
-
             builder.Services.AddHttpContextAccessor();
 
-
             builder.Services.AddControllers();
-                //.AddJsonOptions(options =>
-                //{
-                //    // Automatically convert ALL enums to their string names in JSON responses
-                //    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-                //});
-                //off to make it easy for Neovoting api to receive enums as int
+            //.AddJsonOptions(options =>
+            //{
+            //    // Automatically convert ALL enums to their string names in JSON responses
+            //    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            //});
+            //off to make it easy for Neovoting api to receive enums as int
 
             builder.Services.AddEndpointsApiExplorer();
 
@@ -387,8 +383,5 @@ namespace GovernmentSystem.API.StartupExtensions
 
             return builder;
         }
-
-
-
     }
 }

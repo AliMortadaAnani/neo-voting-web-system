@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using NeoVoting.Application.RequestDTOs.AuthDTOs;
 using NeoVoting.Application.ResponseDTOs.AuthDTOs;
 using NeoVoting.Application.ServicesContracts;
@@ -24,7 +23,7 @@ namespace NeoVoting.API.Controllers
 
         // 1. POST: api/auth/login
         [AllowAnonymous]
-        [HttpPost("login")]
+        [HttpPost("cookies/login")]
         [ProducesResponseType(typeof(Authentication_ResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -45,13 +44,13 @@ namespace NeoVoting.API.Controllers
             {
                 _logger.LogWarning("User login failed for {UserName}: {Error}", loginDTO.UserName, result.Error.Description);
             }
-           
+
             return HandleResult(result);
         }
 
         // 2. POST: api/auth/logout
         [Authorize]
-        [HttpPost("logout")]
+        [HttpPost("cookies/logout")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> Logout()
@@ -75,7 +74,7 @@ namespace NeoVoting.API.Controllers
 
         // 3. POST: api/auth/refresh-token
         [AllowAnonymous]
-        [HttpPost("refresh-token")]
+        [HttpPost("cookies/refresh-token")]
         [ProducesResponseType(typeof(Authentication_ResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -106,7 +105,7 @@ namespace NeoVoting.API.Controllers
             {
                 _logger.LogWarning("Refresh token failed: {Error}", result.Error.Description);
             }
-           
+
             return HandleResult(result);
         }
 
@@ -162,7 +161,9 @@ namespace NeoVoting.API.Controllers
                 HttpOnly = true,
                 Secure = true, // Change to false if debugging locally without HTTPS
                 SameSite = SameSiteMode.None,
-                Expires = DateTime.UtcNow.AddDays(14)
+                Expires = DateTime.UtcNow.AddDays(14),
+                Path = "/api/Auth/cookies"// restrict cookie to refresh endpoint
+               
             };
 
             Response.Cookies.Append(RefreshTokenCookieName, refreshToken, cookieOptions);

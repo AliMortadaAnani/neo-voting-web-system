@@ -11,6 +11,5 @@ namespace GovernmentSystem.API.Application.ServicesContracts
         Task<Result<string>> LogoutAsync();
 
         Task<Result<AuthResponse>> GetCurrentUserAsync();
-
     }
 }

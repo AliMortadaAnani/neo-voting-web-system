@@ -150,11 +150,13 @@ namespace NeoVoting.API.StartupExtensions
             .AddCookie(options =>
              {
                  options.Cookie.Name = "RefreshToken";
+                 options.Cookie.Path = "/api/Auth/cookies"; // restrict cookie to login|refresh endpoints
+
                  options.Cookie.HttpOnly = true; // prevent JS access
                  options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // HTTPS only
                  options.Cookie.SameSite = SameSiteMode.None; //backend and frontend are on different domains
                  options.SlidingExpiration = false; // refresh tokens should not slide
-                 options.ExpireTimeSpan = TimeSpan.FromDays(7); // or however long you want
+                 options.ExpireTimeSpan = TimeSpan.FromDays(14); // or however long you want
              });
 
             return builder;
@@ -287,7 +289,7 @@ namespace NeoVoting.API.StartupExtensions
             {
                 options.AddPolicy("FrontendPolicy", policyBuilder =>
                 {
-                    policyBuilder.WithOrigins("http://localhost:5173","http://localhost:5174") // Your Frontend URL
+                    policyBuilder.WithOrigins("http://localhost:5173", "http://localhost:5174") // Your Frontend URL
                                  .AllowAnyHeader()
                                  .AllowAnyMethod()
                                  .AllowCredentials();

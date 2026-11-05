@@ -28,7 +28,7 @@ namespace GovernmentSystem.API.Infrastructure.Repositories
             _dbContext.Candidates.Remove(candidate);
         }
 
-        public  async Task<Candidate?> GetCandidateByNationalIdAsync(string nationalId)
+        public async Task<Candidate?> GetCandidateByNationalIdAsync(string nationalId)
         {
             _logger.LogInformation("CandidateRepository: Fetching candidate by NationalId");
             var candidate = await _dbContext.Candidates

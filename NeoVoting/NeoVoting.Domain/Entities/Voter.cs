@@ -53,7 +53,5 @@ namespace NeoVoting.Domain.Entities
         // when creating a new candidate or voter
         // user enter his private data (National ID + Token) to verify his identity
         // the government system will generate a hash of these data and store it in the database
-
-        
     }
 }

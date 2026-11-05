@@ -26,16 +26,17 @@ import {
 } from "../services/admin.services";
 import { generalKeys } from "./useGeneral";
 
-// --- Query Key Factory ---
+// --- Query Key Factory (Flat & Direct) ---
 export const adminKeys = {
-  all: ["admin"] as const,
-  auditLogs: () => [...adminKeys.all, "audit-logs"] as const,
+  // Invalidation target for all audit logs
+  auditLogs: () => ["admin", "audit-logs"] as const,
+  // Cache key for the query
   auditLogsList: (params?: {
     actionTypesEnum?: SystemActionType;
     adminId?: number;
     pageNumber?: number;
     pageSize?: number;
-  }) => [...adminKeys.auditLogs(), params] as const,
+  }) => ["admin", "audit-logs", params] as const,
 };
 
 // --- Query: System Audit Logs ---
@@ -73,12 +74,15 @@ export const useAdminMutations = () => {
   const queryClient = useQueryClient();
 
   const invalidateElections = () => {
-    queryClient.invalidateQueries({ queryKey: generalKeys.elections() });
+    queryClient.invalidateQueries({ queryKey: generalKeys.electionsLists() });
+    queryClient.invalidateQueries({ queryKey: generalKeys.activeElection() });
+    // if an election is created, then the active election is guaranteed to change
     queryClient.invalidateQueries({ queryKey: adminKeys.auditLogs() });
   };
 
   const invalidatePolls = () => {
-    queryClient.invalidateQueries({ queryKey: generalKeys.polls() });
+    queryClient.invalidateQueries({ queryKey: generalKeys.pollsLists() });
+    queryClient.invalidateQueries({ queryKey: generalKeys.activePoll() });
     queryClient.invalidateQueries({ queryKey: adminKeys.auditLogs() });
   };
 
@@ -190,17 +194,21 @@ export const useAdminMutations = () => {
     startElection: startElectionMutation.mutate,
     isStartingElection: startElectionMutation.isPending,
     startElectionError: startElectionMutation.error,
+    startElectionResponse: startElectionMutation.data,
 
     completeElection: completeElectionMutation.mutate,
     isCompletingElection: completeElectionMutation.isPending,
     completeElectionError: completeElectionMutation.error,
+    completeElectionResponse: completeElectionMutation.data,
 
     startPoll: startPollMutation.mutate,
     isStartingPoll: startPollMutation.isPending,
     startPollError: startPollMutation.error,
+    startPollResponse: startPollMutation.data,
 
     completePoll: completePollMutation.mutate,
     isCompletingPoll: completePollMutation.isPending,
     completePollError: completePollMutation.error,
+    completePollResponse: completePollMutation.data,
   };
 };

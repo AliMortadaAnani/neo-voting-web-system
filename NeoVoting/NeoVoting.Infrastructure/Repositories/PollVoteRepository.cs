@@ -63,7 +63,7 @@ namespace NeoVoting.Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        public async  Task<bool> IsPollAnswerExistByIdInPoll(int pollAnswerId, int pollId)
+        public async Task<bool> IsPollAnswerExistByIdInPoll(int pollAnswerId, int pollId)
         {
             _logger.LogInformation("Validating poll answer {PollAnswerId} belongs to poll {PollId}.", pollAnswerId, pollId);
             return await _context.PollAnswers.AnyAsync(pa => pa.Id == pollAnswerId && pa.PollId == pollId);

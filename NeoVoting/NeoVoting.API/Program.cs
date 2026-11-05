@@ -2,7 +2,6 @@ using NeoVoting.API.StartupExtensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
 // Calls all extension methods sequentially under the hood
 builder.ConfigureAllServices();
 

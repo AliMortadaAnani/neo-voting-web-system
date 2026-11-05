@@ -14,6 +14,7 @@ namespace NeoVoting.Domain.RepositoryContracts
         Task<PollVote?> GetByIdAsync(Guid id);
 
         Task<bool> IsPollAnswerExistByIdInPoll(int pollAnswerId, int pollId);
+
         Task<List<PollAnswerWithVotesDto>> GetResultsAsyncByPollId(int pollId);
     }
 }
