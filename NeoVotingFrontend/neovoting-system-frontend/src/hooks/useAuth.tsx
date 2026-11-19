@@ -37,6 +37,8 @@ export const useAuth = () => {
       onError: (error) => {
         toast.error(error.message || "Invalid credentials");
         console.error("[useAuth] Login failed:", error);
+        clearAccessToken();
+        setUser(null);
       },
     },
   );
@@ -62,6 +64,9 @@ export const useAuth = () => {
         "[useAuth] Server-side logout error (local session still cleared):",
         error,
       );
+      clearAccessToken();
+      setUser(null);
+      queryClient.clear();
     },
   });
 

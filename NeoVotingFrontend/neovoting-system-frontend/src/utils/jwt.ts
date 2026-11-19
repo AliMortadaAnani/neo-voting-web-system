@@ -1,18 +1,5 @@
 import type { RoleType } from "../types/common.types";
-
-export type UserClaims = {
-  role: RoleType;
-  appUserId: number; // all users must have an application user ID
-  accountId?: number | null; // only voters and candidates have an account ID, admins do not
-  username: string;
-};
-
-// Map each role to its dedicated home portal
-export const ROLE_HOME: Record<RoleType, string> = {
-  Admin: "/admin",
-  Voter: "/voter",
-  Candidate: "/candidate",
-};
+import type { UserClaims } from "../types/common.types";
 
 export const decodeUser = (token: string): UserClaims | null => {
   try {

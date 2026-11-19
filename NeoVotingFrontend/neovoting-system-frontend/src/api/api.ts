@@ -34,7 +34,7 @@ export const api = axios.create({
 
 // 2. Request Interceptor: Centralized header & cookie attachment
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  // A. Attach JWT Bearer token if present
+  // A. Attach JWT Bearer token if present from localStorage
   const token = getAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -78,9 +78,12 @@ api.interceptors.response.use(
     const url = (originalRequest.url || "").toLowerCase();
 
     // Endpoints that must never attempt a refresh on 401:
-    // Any endpoint under /cookies/ (login, refresh-token, logout) and user registration
+    // Any endpoint under /cookies/ (login, refresh-token) and user registration
+    //since 401 will be returned for invalid credentials , but not for expired tokens
     const isAuthEndpoint =
-      url.includes("/cookies/") || url.includes("/auth/register");
+      url.includes("/cookies/login") ||
+      url.includes("/cookies/refresh-token") ||
+      url.includes("/auth/register");
 
     // 4. On 401 for protected business routes, attempt silent refresh ONCE:
     if (status === 401 && !isAuthEndpoint && !originalRequest._retry) {

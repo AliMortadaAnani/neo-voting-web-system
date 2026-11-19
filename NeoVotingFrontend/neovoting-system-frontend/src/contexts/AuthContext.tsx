@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { getAccessToken, clearAccessToken } from "../utils/token";
-import { decodeUser, type UserClaims } from "../utils/jwt";
+import { type UserClaims } from "../types/common.types";
+import { decodeUser } from "../utils/jwt";
 
 export type AuthContextType = {
   user: UserClaims | null;
