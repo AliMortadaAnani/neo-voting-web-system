@@ -48,6 +48,8 @@ export const decodeUser = (token: string): UserClaims | null => {
       role,
       appUserId: Number(rawUserId),
       accountId: payload["accountId"] ? Number(payload["accountId"]) : null,
+      //account Id is for Voter and Candidate only, for Admin it will be null
+      //appUserId is for all
       username,
     };
   } catch {

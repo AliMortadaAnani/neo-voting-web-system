@@ -63,6 +63,7 @@ export const LoginPage = () => {
             color="green"
             size="md"
             isLoading={isLoggingIn}
+            type="submit"
           />
           {/* here no need for OnClick since button in a form will submit the form automatically */}
         </div>

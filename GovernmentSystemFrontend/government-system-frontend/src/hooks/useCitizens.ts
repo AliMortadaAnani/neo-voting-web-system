@@ -73,6 +73,7 @@ export const useCitizen = (dto: CitizenFetchRequestDTO | null) => {
     isLoading: isFetchingCitizen,
     isError: isFetchCitizenError,
     error: fetchCitizenError,
+    refetch,
   } = useQuery<CitizenResponseDTO, AppError>({
     queryKey: citizenKeys.detail(dto?.nationalId ?? ""),
     queryFn: () => getCitizenDetails(dto!),
@@ -85,6 +86,7 @@ export const useCitizen = (dto: CitizenFetchRequestDTO | null) => {
     isFetchingCitizen,
     isFetchCitizenError,
     fetchCitizenError,
+    refetch,
   };
 };
 

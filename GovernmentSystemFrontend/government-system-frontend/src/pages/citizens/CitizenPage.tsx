@@ -14,7 +14,7 @@ export const CitizenPage = () => {
   };
 
   return (
-    <div className="w-full py-6">
+    <div className="w-full">
       <MainPageHeader
         title="Civil Registry"
         subtitle="Republic of Lebanon — Citizen Records"

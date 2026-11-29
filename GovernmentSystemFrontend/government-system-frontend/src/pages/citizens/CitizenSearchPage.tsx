@@ -13,6 +13,7 @@ import { Button } from "../../components/general/Button";
 import { InputField } from "../../components/general/InputField";
 import { LoadingSpinner } from "../../components/general/LoadingSpinner";
 import { MainPageHeader } from "../../components/general/MainPageHeader";
+import { queryClient } from "../../api/queryClient";
 
 export const CitizenSearchPage = () => {
   const location = useLocation();
@@ -37,10 +38,16 @@ export const CitizenSearchPage = () => {
     },
   });
 
-  const { citizen, isFetchingCitizen, isFetchCitizenError, fetchCitizenError } =
-    useCitizen(searchDto);
+  const {
+    citizen,
+    isFetchingCitizen,
+    isFetchCitizenError,
+    fetchCitizenError,
+    refetch,
+  } = useCitizen(searchDto);
 
   const onSubmit = (data: CitizenFetchRequestDTO) => {
+    refetch(); // Trigger a refetch of the citizen data based on the new search criteria
     setSearchDto(data);
   };
 

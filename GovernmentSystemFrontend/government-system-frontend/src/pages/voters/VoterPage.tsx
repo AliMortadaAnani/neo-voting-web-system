@@ -6,7 +6,7 @@ export const VoterPage = () => {
     <div className="w-full py-6">
       <MainPageHeader
         title="Voters Management"
-        subtitle="Republic of Lebanon - Voter Services"
+        subtitle="Republic of Lebanon - Voter Services - Scroll down to see all features"
       />
       <div className="mx-auto flex max-w-xl flex-col gap-3">
         <FeatureCard label="View Voters List" link="/voters/list" />

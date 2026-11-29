@@ -1,4 +1,3 @@
-// components/ProtectedRoute.tsx
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuthCheck } from "../../hooks/useAuth";
 import { ServerErrorState } from "./ServerErrorState";
@@ -15,20 +14,17 @@ export const ProtectedRoute = () => {
     );
   }
 
-  // if the error is not a 401 error, we will show the error state (general error page)
   if (isAuthError && authError?.status !== 401) {
     return <ServerErrorState error={authError} fullScreen={true} />;
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !user || (isAuthError && authError?.status === 401)) {
     return <Navigate to="/login" replace />;
-  } // state={{ from: location }} is used to redirect the user back to the page they were trying to access after they log in // LATER
+  }
 
   return (
-    <>
-      <ProtectedLayout user={user}>
-        <Outlet />
-      </ProtectedLayout>
-    </>
+    <ProtectedLayout user={user}>
+      <Outlet />
+    </ProtectedLayout>
   );
 };

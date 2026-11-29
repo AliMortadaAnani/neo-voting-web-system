@@ -1,59 +1,64 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./api/queryClient";
 import { Toaster } from "react-hot-toast";
 
 // Route guards
-import { ProtectedRoute } from "./components/general/ProtectedRoute";
 import { PublicRoute } from "./components/general/PublicRoute";
+import { ProtectedRoute } from "./components/general/ProtectedRoute";
+import { SharedRoute } from "./components/general/SharedRoute";
 
 // page imports
+import { DashboardPage } from "./pages/general/DashboardPage";
 import { LoginPage } from "./pages/general/LoginPage";
+import { AboutPage } from "./pages/general/AboutPage";
+
 import { CitizenPage } from "./pages/citizens/CitizenPage";
 import { CitizenListPage } from "./pages/citizens/CitizenListPage";
 import { CitizenSearchPage } from "./pages/citizens/CitizenSearchPage";
 import { CitizenRegisterPage } from "./pages/citizens/CitizenRegisterPage";
 import { CitizenEditPage } from "./pages/citizens/CitizenEditPage";
 import { CitizenDeletePage } from "./pages/citizens/CitizenDeletePage";
+
 import { VoterPage } from "./pages/voters/VoterPage";
 import { VoterListPage } from "./pages/voters/VoterListPage";
 import { VoterSearchPage } from "./pages/voters/VoterSearchPage";
 import { VoterRegisterPage } from "./pages/voters/VoterRegisterPage";
 import { VoterTokenPage } from "./pages/voters/VoterTokenPage";
 import { VoterDeletePage } from "./pages/voters/VoterDeletePage";
+
 import { CandidatePage } from "./pages/candidates/CandidatePage";
 import { CandidateListPage } from "./pages/candidates/CandidateListPage";
 import { CandidateSearchPage } from "./pages/candidates/CandidateSearchPage";
 import { CandidateRegisterPage } from "./pages/candidates/CandidateRegisterPage";
 import { CandidateTokenPage } from "./pages/candidates/CandidateTokenPage";
 import { CandidateDeletePage } from "./pages/candidates/CandidateDeletePage";
-import { AboutPage } from "./pages/general/AboutPage";
+
+//test component
 import { Test } from "./pages/citizens/test";
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: false,
-    },
-  },
-});
 
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
-          <Route path="/about" element={<AboutPage />} />
-          {/* Public Routes */}
+          {/* Shared Routes (accessible by both authenticated & unauthenticated users) */}
+          <Route element={<SharedRoute />}>
+            <Route path="/about" element={<AboutPage />} />
+          </Route>
+
+          {/* Public Routes (accessible by unauthenticated users only) */}
           <Route element={<PublicRoute />}>
             <Route path="/login" element={<LoginPage />} />
           </Route>
 
+          {/* Protected Routes (accessible by authenticated users only) */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Navigate to="/citizens" replace />} />
+            <Route path="/" element={<DashboardPage />} />
 
             {/* Citizens */}
             <Route path="/citizens" element={<CitizenPage />} />
-            <Route path="/citizens/list" element={<Test />} />
+            <Route path="/citizens/list" element={<CitizenListPage />} />
             <Route path="/citizens/details" element={<CitizenSearchPage />} />
             <Route
               path="/citizens/register"
@@ -92,7 +97,7 @@ export function App() {
           </Route>
 
           {/* Catch-all redirect */}
-          <Route path="*" element={<Navigate to="/citizens" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
 
