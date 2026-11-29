@@ -44,6 +44,7 @@ export const useCandidates = (page = 1, pageSize = 10) => {
     isLoading: isFetchingCandidates,
     isError: isFetchCandidatesError,
     error: fetchCandidatesError,
+    refetch: refetchCandidates,
   } = useQuery<PagedResult<CandidateResponseDTO>, AppError>({
     queryKey: candidateKeys.list(page, pageSize),
     queryFn: () => getCandidatesPaged(page, pageSize),
@@ -56,6 +57,7 @@ export const useCandidates = (page = 1, pageSize = 10) => {
     isFetchingCandidates,
     isFetchCandidatesError,
     fetchCandidatesError,
+    refetchCandidates,
   };
 };
 
@@ -70,6 +72,7 @@ export const useCandidate = (dto: CandidateRequestDTO | null) => {
     isLoading: isFetchingCandidate,
     isError: isFetchCandidateError,
     error: fetchCandidateError,
+    refetch: refetchCandidate,
   } = useQuery<CandidateResponseDTO, AppError>({
     queryKey: candidateKeys.detail(dto?.nationalId ?? ""),
     queryFn: () => getCandidateDetails(dto!),
@@ -82,6 +85,7 @@ export const useCandidate = (dto: CandidateRequestDTO | null) => {
     isFetchingCandidate,
     isFetchCandidateError,
     fetchCandidateError,
+    refetchCandidate,
   };
 };
 
@@ -93,6 +97,7 @@ export const useCandidatesTotalCount = () => {
     isLoading: isFetchingCandidatesTotalCount,
     isError: isFetchCandidatesTotalCountError,
     error: fetchCandidatesTotalCountError,
+    refetch: refetchCandidatesTotalCount,
   } = useQuery<number, AppError>({
     queryKey: candidateKeys.totalCount(),
     queryFn: getCandidatesTotalCount,
@@ -104,6 +109,7 @@ export const useCandidatesTotalCount = () => {
     isFetchingCandidatesTotalCount,
     isFetchCandidatesTotalCountError,
     fetchCandidatesTotalCountError,
+    refetchCandidatesTotalCount,
   };
 };
 

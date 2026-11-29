@@ -43,6 +43,7 @@ export const useVoters = (page = 1, pageSize = 10) => {
     isLoading: isFetchingVoters,
     isError: isFetchVotersError,
     error: fetchVotersError,
+    refetch: refetchVoters,
   } = useQuery<PagedResult<VoterResponseDTO>, AppError>({
     queryKey: voterKeys.list(page, pageSize),
     queryFn: () => getVotersPaged(page, pageSize),
@@ -55,6 +56,7 @@ export const useVoters = (page = 1, pageSize = 10) => {
     isFetchingVoters,
     isFetchVotersError,
     fetchVotersError,
+    refetchVoters,
   };
 };
 
@@ -69,6 +71,7 @@ export const useVoter = (dto: VoterRequestDTO | null) => {
     isLoading: isFetchingVoter,
     isError: isFetchVoterError,
     error: fetchVoterError,
+    refetch: refetchVoter,
   } = useQuery<VoterResponseDTO, AppError>({
     queryKey: voterKeys.detail(dto?.nationalId ?? ""),
     queryFn: () => getVoterDetails(dto!),
@@ -81,6 +84,7 @@ export const useVoter = (dto: VoterRequestDTO | null) => {
     isFetchingVoter,
     isFetchVoterError,
     fetchVoterError,
+    refetchVoter,
   };
 };
 
@@ -92,6 +96,7 @@ export const useVotersTotalCount = () => {
     isLoading: isFetchingVotersTotalCount,
     isError: isFetchVotersTotalCountError,
     error: fetchVotersTotalCountError,
+    refetch: refetchVotersTotalCount,
   } = useQuery<number, AppError>({
     queryKey: voterKeys.totalCount(),
     queryFn: getVotersTotalCount,
@@ -103,6 +108,7 @@ export const useVotersTotalCount = () => {
     isFetchingVotersTotalCount,
     isFetchVotersTotalCountError,
     fetchVotersTotalCountError,
+    refetchVotersTotalCount,
   };
 };
 

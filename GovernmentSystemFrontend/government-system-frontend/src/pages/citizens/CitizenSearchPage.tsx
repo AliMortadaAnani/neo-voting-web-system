@@ -10,7 +10,7 @@ import {
 } from "../../types/citizen.types";
 import { useCitizen } from "../../hooks/useCitizens";
 import { Button } from "../../components/general/Button";
-import { InputField } from "../../components/general/InputField";
+import { InputField } from "../../components/forms/InputField";
 import { LoadingSpinner } from "../../components/general/LoadingSpinner";
 import { MainPageHeader } from "../../components/general/MainPageHeader";
 import { queryClient } from "../../api/queryClient";
@@ -19,8 +19,7 @@ export const CitizenSearchPage = () => {
   const location = useLocation();
 
   // Pick up the ID from the direct React prop FIRST; if none, check router navigation state
-  const effectiveNationalId = (location.state as { initialNationalId?: string })
-    ?.initialNationalId;
+  const effectiveNationalId = (location.state as { id?: string })?.id;
 
   // Initialize search immediately if an ID was passed via either method
   const [searchDto, setSearchDto] = useState<CitizenFetchRequestDTO | null>(

@@ -35,7 +35,7 @@ import { CandidateTokenPage } from "./pages/candidates/CandidateTokenPage";
 import { CandidateDeletePage } from "./pages/candidates/CandidateDeletePage";
 
 //test component
-import { Test } from "./pages/citizens/test";
+import SimpleTableApp from "./pages/citizens/test";
 
 export function App() {
   return (
@@ -44,7 +44,8 @@ export function App() {
         <Routes>
           {/* Shared Routes (accessible by both authenticated & unauthenticated users) */}
           <Route element={<SharedRoute />}>
-            <Route path="/about" element={<AboutPage />} />
+            <Route path="/about2" element={<AboutPage />} />
+            <Route path="/about" element={<SimpleTableApp />} />
           </Route>
 
           {/* Public Routes (accessible by unauthenticated users only) */}

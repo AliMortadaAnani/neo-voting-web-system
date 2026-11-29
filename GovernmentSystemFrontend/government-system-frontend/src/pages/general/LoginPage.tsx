@@ -5,8 +5,8 @@ import { loginSchema } from "../../schemas/auth.schemas";
 import type { LoginRequestDTO } from "../../types/auth.types";
 import { useAuth } from "../../hooks/useAuth";
 import { Button } from "../../components/general/Button";
-import { InputField } from "../../components/general/InputField";
-import { FormCard } from "../../components/general/FormCard";
+import { InputField } from "../../components/forms/InputField";
+import { FormCard } from "../../components/forms/FormCard";
 
 export const LoginPage = () => {
   const { login, isLoggingIn } = useAuth();

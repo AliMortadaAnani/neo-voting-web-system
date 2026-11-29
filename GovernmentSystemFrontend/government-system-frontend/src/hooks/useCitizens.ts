@@ -47,6 +47,7 @@ export const useCitizens = (page = 1, pageSize = 10) => {
     isLoading: isFetchingCitizens,
     isError: isFetchCitizensError,
     error: fetchCitizensError,
+    refetch: refetchCitizens,
   } = useQuery<PagedResult<CitizenResponseDTO>, AppError>({
     queryKey: citizenKeys.list(page, pageSize),
     queryFn: () => getCitizensPaged(page, pageSize),
@@ -59,6 +60,7 @@ export const useCitizens = (page = 1, pageSize = 10) => {
     isFetchingCitizens,
     isFetchCitizensError,
     fetchCitizensError,
+    refetchCitizens,
   };
 };
 
@@ -73,7 +75,7 @@ export const useCitizen = (dto: CitizenFetchRequestDTO | null) => {
     isLoading: isFetchingCitizen,
     isError: isFetchCitizenError,
     error: fetchCitizenError,
-    refetch,
+    refetch: refetchCitizen,
   } = useQuery<CitizenResponseDTO, AppError>({
     queryKey: citizenKeys.detail(dto?.nationalId ?? ""),
     queryFn: () => getCitizenDetails(dto!),
@@ -86,7 +88,7 @@ export const useCitizen = (dto: CitizenFetchRequestDTO | null) => {
     isFetchingCitizen,
     isFetchCitizenError,
     fetchCitizenError,
-    refetch,
+    refetchCitizen,
   };
 };
 
@@ -98,6 +100,7 @@ export const useCitizensTotalCount = () => {
     isLoading: isFetchingCitizensTotalCount,
     isError: isFetchCitizensTotalCountError,
     error: fetchCitizensTotalCountError,
+    refetch: refetchCitizensTotalCount,
   } = useQuery<number, AppError>({
     queryKey: citizenKeys.totalCount(),
     queryFn: getCitizensTotalCount,
@@ -109,6 +112,7 @@ export const useCitizensTotalCount = () => {
     isFetchingCitizensTotalCount,
     isFetchCitizensTotalCountError,
     fetchCitizensTotalCountError,
+    refetchCitizensTotalCount,
   };
 };
 

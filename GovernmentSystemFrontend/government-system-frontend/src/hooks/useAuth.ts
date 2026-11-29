@@ -11,6 +11,7 @@ export const useAuthCheck = () => {
     isLoading: isCheckingAuth,
     isError: isAuthError,
     error: authError,
+    refetch: refetchAuth,
   } = useQuery<AuthResponseDTO, AppError>({
     queryKey: ["auth", "me"],
     queryFn: getMe,
@@ -26,6 +27,7 @@ export const useAuthCheck = () => {
     isCheckingAuth,
     isAuthError,
     authError,
+    refetchAuth,
   };
 };
 
