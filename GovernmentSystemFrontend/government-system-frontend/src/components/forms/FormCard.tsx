@@ -26,7 +26,7 @@ export const FormCard = ({
 }: FormCardProps) => {
   return (
     <div
-      className={`mx-auto w-full rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8 ${
+      className={`mx-auto w-full rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8 [&>form]:flex [&>form]:flex-col [&>form]:gap-4 ${
         maxWidthStyles[maxWidth]
       } ${centered ? "my-auto" : ""}`}
     >

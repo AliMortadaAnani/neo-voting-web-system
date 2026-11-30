@@ -80,7 +80,7 @@ export const useCitizen = (dto: CitizenFetchRequestDTO | null) => {
     queryKey: citizenKeys.detail(dto?.nationalId ?? ""),
     queryFn: () => getCitizenDetails(dto!),
     enabled: Boolean(dto?.nationalId && dto.nationalId.trim().length > 0),
-    staleTime: 1000 * 60,
+    staleTime: 1000 * 1,
   });
 
   return {

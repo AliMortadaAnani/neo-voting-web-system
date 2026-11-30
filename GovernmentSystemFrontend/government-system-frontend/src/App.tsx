@@ -34,9 +34,6 @@ import { CandidateRegisterPage } from "./pages/candidates/CandidateRegisterPage"
 import { CandidateTokenPage } from "./pages/candidates/CandidateTokenPage";
 import { CandidateDeletePage } from "./pages/candidates/CandidateDeletePage";
 
-//test component
-import SimpleTableApp from "./pages/citizens/test";
-
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -44,8 +41,7 @@ export function App() {
         <Routes>
           {/* Shared Routes (accessible by both authenticated & unauthenticated users) */}
           <Route element={<SharedRoute />}>
-            <Route path="/about2" element={<AboutPage />} />
-            <Route path="/about" element={<SimpleTableApp />} />
+            <Route path="/about" element={<AboutPage />} />
           </Route>
 
           {/* Public Routes (accessible by unauthenticated users only) */}

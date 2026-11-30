@@ -1,12 +1,11 @@
-// pages/general/LoginPage.tsx
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "../../schemas/auth.schemas";
 import type { LoginRequestDTO } from "../../types/auth.types";
 import { useAuth } from "../../hooks/useAuth";
 import { Button } from "../../components/general/Button";
-import { InputField } from "../../components/forms/InputField";
 import { FormCard } from "../../components/forms/FormCard";
+import { InputField } from "../../components/forms/InputField";
 
 export const LoginPage = () => {
   const { login, isLoggingIn } = useAuth();
@@ -32,9 +31,9 @@ export const LoginPage = () => {
       title="Admin Portal"
       subtitle="Republic of Lebanon — Official Authentication"
       maxWidth="md"
+      centered
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-        {/* Username Field */}
+      <form onSubmit={handleSubmit(onSubmit)}>
         <InputField
           label="Username"
           type="text"
@@ -45,7 +44,6 @@ export const LoginPage = () => {
           {...register("username")}
         />
 
-        {/* Password Field */}
         <InputField
           label="Password"
           type="password"
@@ -56,17 +54,13 @@ export const LoginPage = () => {
           {...register("password")}
         />
 
-        {/* Submit Action */}
-        <div className="mt-2 flex flex-col">
-          <Button
-            label={isLoggingIn ? "Signing In..." : "Sign In"}
-            color="green"
-            size="md"
-            isLoading={isLoggingIn}
-            type="submit"
-          />
-          {/* here no need for OnClick since button in a form will submit the form automatically */}
-        </div>
+        <Button
+          type="submit"
+          label={isLoggingIn ? "Signing In..." : "Sign In"}
+          color="green"
+          size="md"
+          isLoading={isLoggingIn}
+        />
       </form>
     </FormCard>
   );

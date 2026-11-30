@@ -22,6 +22,17 @@ export const GOVERNORATE_NAMES: Record<number, string> = {
   [Governorate.North]: "North",
 };
 
+export const GOVERNORATE_OPTIONS = Object.entries(GOVERNORATE_NAMES).map(
+  ([value, label]) => ({
+    value: Number(value),
+    label,
+  }),
+);
+
+export const GENDER_OPTIONS = [
+  { value: "M", label: "Male" },
+  { value: "F", label: "Female" },
+];
 export type CitizenResponseDTO = {
   id: number;
   nationalId: string;

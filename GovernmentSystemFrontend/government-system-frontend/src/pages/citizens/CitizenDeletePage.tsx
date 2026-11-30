@@ -1,80 +1,135 @@
+import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { fetchCitizenFormSchema } from "../../schemas/citizen.schemas";
-import type { CitizenFetchRequestDTO } from "../../types/citizen.types";
-import { useCitizenMutations } from "../../hooks/useCitizens";
+import {
+  GOVERNORATE_NAMES,
+  type CitizenFetchRequestDTO,
+} from "../../types/citizen.types";
+import { useCitizen, useCitizenMutations } from "../../hooks/useCitizens";
+import { MainPageHeader } from "../../components/general/MainPageHeader";
+import { Button } from "../../components/general/Button";
+import { LoadingSpinner } from "../../components/general/LoadingSpinner";
+import { ServerErrorState } from "../../components/general/ServerErrorState";
+import { FormCard } from "../../components/forms/FormCard";
+import { InputField } from "../../components/forms/InputField";
+import { PageStack } from "../../components/info/PageStack";
+import { DetailsCard } from "../../components/info/DetailsCard";
 
 export const CitizenDeletePage = () => {
+  const location = useLocation();
+  const incomingId = (location.state as { id?: string } | null)?.id ?? "";
+
+  const [searchDto, setSearchDto] = useState<CitizenFetchRequestDTO | null>(
+    incomingId ? { nationalId: incomingId } : null,
+  );
+
   const {
-    deleteCitizen,
-    isDeletingCitizen,
-    isDeleteCitizenError,
-    deleteCitizenError,
-  } = useCitizenMutations();
+    citizen,
+    isFetchingCitizen,
+    isFetchCitizenError,
+    fetchCitizenError,
+    refetchCitizen,
+  } = useCitizen(searchDto);
+
+  const { deleteCitizen, isDeletingCitizen } = useCitizenMutations();
 
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<CitizenFetchRequestDTO>({
     resolver: zodResolver(fetchCitizenFormSchema),
     defaultValues: {
-      nationalId: "",
+      nationalId: incomingId,
     },
   });
 
-  const onSubmit = (data: CitizenFetchRequestDTO) => {
-    deleteCitizen(data, {
-      onSuccess: () => {
-        reset();
-      },
-    });
+  const onSearchSubmit = (data: CitizenFetchRequestDTO) => {
+    if (data.nationalId === searchDto?.nationalId) {
+      refetchCitizen();
+    } else {
+      setSearchDto(data);
+    }
   };
 
   return (
-    <div className="mx-auto max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h1 className="mb-4 text-xl font-semibold text-gray-900">
-        Delete Citizen
-      </h1>
+    <PageStack maxWidth="lg">
+      <MainPageHeader
+        title="Delete Citizen"
+        subtitle="Republic of Lebanon — Remove Civil Record"
+      />
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div>
-          <label
-            htmlFor="nationalId"
-            className="mb-1 block text-sm font-medium text-gray-700"
-          >
-            National ID
-          </label>
-          <input
-            id="nationalId"
+      <FormCard title="Find Citizen" maxWidth="lg">
+        <form onSubmit={handleSubmit(onSearchSubmit)}>
+          <InputField
+            label="National ID"
             type="text"
             placeholder="Enter National ID"
-            disabled={isDeletingCitizen}
+            disabled={isFetchingCitizen}
+            error={errors.nationalId?.message}
             {...register("nationalId")}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none"
           />
-          {errors.nationalId && (
-            <p className="mt-1 text-xs text-red-600">
-              {errors.nationalId.message}
-            </p>
-          )}
-        </div>
 
-        {isDeleteCitizenError && (
-          <p className="rounded-md bg-red-50 p-2 text-sm text-red-700">
-            {deleteCitizenError?.message}
-          </p>
-        )}
+          <Button
+            type="submit"
+            label={isFetchingCitizen ? "Searching..." : "Search"}
+            color="green"
+            size="md"
+            isLoading={isFetchingCitizen}
+          />
+        </form>
+      </FormCard>
 
-        <button
-          type="submit"
-          disabled={isDeletingCitizen}
-          className="w-full rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isDeletingCitizen ? "Deleting..." : "Delete Citizen"}
-        </button>
-      </form>
-    </div>
+      {isFetchingCitizen && (
+        <LoadingSpinner fullScreen={false} label="Searching citizen..." />
+      )}
+
+      {isFetchCitizenError && (
+        <ServerErrorState
+          error={fetchCitizenError}
+          fullScreen={false}
+          onRetry={refetchCitizen}
+        />
+      )}
+
+      {citizen && !isFetchingCitizen && !isFetchCitizenError && (
+        <DetailsCard
+          title="Citizen Record"
+          subtitle={citizen.nationalId}
+          rows={[
+            { label: "Record ID", value: citizen.id },
+            { label: "National ID", value: citizen.nationalId },
+            { label: "First Name", value: citizen.firstName },
+            { label: "Last Name", value: citizen.lastName },
+            { label: "Date of Birth", value: citizen.dateOfBirth },
+            {
+              label: "Governorate",
+              value:
+                GOVERNORATE_NAMES[citizen.governorate] ?? citizen.governorate,
+            },
+            {
+              label: "Gender",
+              value: citizen.gender === "M" ? "Male" : "Female",
+            },
+          ]}
+          action={
+            <Button
+              label={isDeletingCitizen ? "Deleting..." : "Delete Citizen"}
+              color="red"
+              size="md"
+              isLoading={isDeletingCitizen}
+              onClick={() =>
+                deleteCitizen(
+                  { nationalId: citizen.nationalId },
+                  { onSuccess: () => setSearchDto(null) },
+                )
+              }
+            />
+          }
+        />
+      )}
+    </PageStack>
   );
 };
