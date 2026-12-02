@@ -7,7 +7,7 @@ export const CandidatePage = () => {
     <PageStack maxWidth="xl" gap="sm">
       <MainPageHeader
         title="Candidate Registry"
-        subtitle="Republic of Lebanon — Parliamentary Nominations"
+        subtitle="Republic of Lebanon — Presidency Nominations"
       />
 
       <FeatureCard label="View Candidates Registry" link="/candidates/list" />

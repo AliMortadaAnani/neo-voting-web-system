@@ -12,7 +12,7 @@ import { PageStack } from "../../components/info/PageStack";
 import { DetailsCard } from "../../components/info/DetailsCard";
 
 export const CandidateRegisterPage = () => {
-  const { addCandidate, isAdding, addCandidateResponse } =
+  const { addCandidate, isAddingCandidate, addCandidateResponse } =
     useCandidateMutations();
 
   const {
@@ -43,17 +43,17 @@ export const CandidateRegisterPage = () => {
             label="National ID"
             type="text"
             placeholder="Enter National ID"
-            disabled={isAdding}
+            disabled={isAddingCandidate}
             error={errors.nationalId?.message}
             {...register("nationalId")}
           />
 
           <Button
             type="submit"
-            label={isAdding ? "Registering..." : "Register Candidate"}
+            label={isAddingCandidate ? "Registering..." : "Register Candidate"}
             color="green"
             size="md"
-            isLoading={isAdding}
+            isLoading={isAddingCandidate}
           />
         </form>
       </FormCard>

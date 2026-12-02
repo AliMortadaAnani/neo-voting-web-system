@@ -1,4 +1,4 @@
 @import "tailwindcss";
 /* button {
-  cursor: pointer;
+  cursor: pointer; //commented out because sometimes buttons were not having pointer cursor 
 } */

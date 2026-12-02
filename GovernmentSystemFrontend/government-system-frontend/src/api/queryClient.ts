@@ -1,11 +1,10 @@
 import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query";
 import type { AppError } from "./api";
 
+//garantees that if the cookie is expired, we will clear the query cache and set the user to null
 const handleCookieExpired = (error: AppError) => {
-  const appError = error;
-  if (appError?.status !== 401) return;
-
-  queryClient.setQueryData(["auth", "me"], null);
+  if (error?.status !== 401) return;
+  queryClient.setQueryData(["auth", "me"], null); //make all subscribers to this query (protected routes) re-render and redirect to login page
   queryClient.clear();
 };
 

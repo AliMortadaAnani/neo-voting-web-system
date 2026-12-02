@@ -25,7 +25,7 @@ const citizenFormSchema = z.object({
     }),
   governorate: z
     .number()
-    .int({ message: "Governorate must be an number from 1 to 5" })
+    .int({ message: "Governorate must be a number from 1 to 5" })
     .min(1)
     .max(5),
   gender: z

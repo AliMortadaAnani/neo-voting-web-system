@@ -11,7 +11,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    port: 5173, // Forces Vite to use port 5172
-    strictPort: false, // Optional: Fails if port 5172 is taken instead of picking a random one
+    port: 5173, // Forces Vite to use port 5173 instead of the default
+    strictPort: false, // Optional: Fails if port 5173 is taken instead of picking a random one
   },
 });

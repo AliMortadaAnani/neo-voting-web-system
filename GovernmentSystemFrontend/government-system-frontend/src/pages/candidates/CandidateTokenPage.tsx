@@ -31,7 +31,10 @@ export const CandidateTokenPage = () => {
     refetchCandidate,
   } = useCandidate(searchDto);
 
-  const { regenerateToken, isRegeneratingToken } = useCandidateMutations();
+  const {
+    regenerateNominationToken,
+    isRegeneratingNominationToken,
+  } = useCandidateMutations();
 
   const {
     register,
@@ -115,13 +118,15 @@ export const CandidateTokenPage = () => {
           action={
             <Button
               label={
-                isRegeneratingToken ? "Generating..." : "Generate New Token"
+                isRegeneratingNominationToken
+                  ? "Generating..."
+                  : "Generate New Token"
               }
               color="green"
               size="md"
-              isLoading={isRegeneratingToken}
+              isLoading={isRegeneratingNominationToken}
               onClick={() =>
-                regenerateToken({ nationalId: candidate.nationalId })
+                regenerateNominationToken({ nationalId: candidate.nationalId })
               }
             />
           }

@@ -1,32 +1,31 @@
 import {
-  useQuery,
-  useMutation,
-  useQueryClient,
   keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
 } from "@tanstack/react-query";
 
 import toast from "react-hot-toast";
 
 import type { AppError } from "../api/api";
 
-import type {
-  CitizenResponseDTO,
-  PagedResult,
-  CitizenCreateRequestDTO,
-  CitizenUpdateRequestDTO,
-  CitizenFetchRequestDTO,
-} from "../types/citizen.types";
 import {
-  getCitizensPaged,
-  getCitizenDetails,
-  getCitizensTotalCount,
   createCitizen,
-  updateCitizen,
   deleteCitizen,
+  getCitizenDetails,
+  getCitizensPaged,
+  updateCitizen,
 } from "../services/citizen.services";
+import type {
+  CitizenCreateRequestDTO,
+  CitizenFetchRequestDTO,
+  CitizenResponseDTO,
+  CitizenUpdateRequestDTO,
+  PagedResult,
+} from "../types/citizen.types";
 
-import { voterKeys } from "./useVoters";
 import { candidateKeys } from "./useCandidates";
+import { voterKeys } from "./useVoters";
 
 export const citizenKeys = {
   all: ["citizens"] as const,
@@ -36,12 +35,9 @@ export const citizenKeys = {
   details: () => [...citizenKeys.all, "detail"] as const,
   detail: (nationalId: string) =>
     [...citizenKeys.details(), nationalId] as const,
-  totalCount: () => [...citizenKeys.all, "total-count"] as const,
 };
 
 export const useCitizens = (page = 1, pageSize = 10) => {
-  console.log("[useCitizens] Fetching citizens for page:", page, pageSize);
-
   const {
     data: citizens,
     isLoading: isFetchingCitizens,
@@ -65,11 +61,6 @@ export const useCitizens = (page = 1, pageSize = 10) => {
 };
 
 export const useCitizen = (dto: CitizenFetchRequestDTO | null) => {
-  console.log(
-    "[useCitizen] Fetching citizen details for nationalId:",
-    dto?.nationalId,
-  );
-
   const {
     data: citizen,
     isLoading: isFetchingCitizen,
@@ -80,7 +71,7 @@ export const useCitizen = (dto: CitizenFetchRequestDTO | null) => {
     queryKey: citizenKeys.detail(dto?.nationalId ?? ""),
     queryFn: () => getCitizenDetails(dto!),
     enabled: Boolean(dto?.nationalId && dto.nationalId.trim().length > 0),
-    staleTime: 1000 * 1,
+    staleTime: 1000 * 60,
   });
 
   return {
@@ -92,38 +83,11 @@ export const useCitizen = (dto: CitizenFetchRequestDTO | null) => {
   };
 };
 
-export const useCitizensTotalCount = () => {
-  console.log("[useCitizensTotalCount] Fetching total citizen count");
-
-  const {
-    data: citizensTotalCount,
-    isLoading: isFetchingCitizensTotalCount,
-    isError: isFetchCitizensTotalCountError,
-    error: fetchCitizensTotalCountError,
-    refetch: refetchCitizensTotalCount,
-  } = useQuery<number, AppError>({
-    queryKey: citizenKeys.totalCount(),
-    queryFn: getCitizensTotalCount,
-    staleTime: 1000 * 60 * 5,
-  });
-
-  return {
-    citizensTotalCount,
-    isFetchingCitizensTotalCount,
-    isFetchCitizensTotalCountError,
-    fetchCitizensTotalCountError,
-    refetchCitizensTotalCount,
-  };
-};
-
 export const useCitizenMutations = () => {
   const queryClient = useQueryClient();
 
   const invalidateLists = () =>
     queryClient.invalidateQueries({ queryKey: citizenKeys.lists() });
-
-  const invalidateTotalCount = () =>
-    queryClient.invalidateQueries({ queryKey: citizenKeys.totalCount() });
 
   const invalidateVoters = () =>
     queryClient.invalidateQueries({ queryKey: voterKeys.all });
@@ -137,15 +101,12 @@ export const useCitizenMutations = () => {
     CitizenCreateRequestDTO
   >({
     mutationFn: createCitizen,
-    onSuccess: (data) => {
+      onSuccess: () => {
       invalidateLists();
-      invalidateTotalCount();
       toast.success("Citizen created successfully");
-      console.log("[useCitizens] Citizen created successfully:", data);
     },
     onError: (error: AppError) => {
       toast.error(error.message || "Failed to create citizen");
-      console.error("[useCitizens] Failed to create citizen, error:", error);
     },
   });
 
@@ -161,11 +122,9 @@ export const useCitizenMutations = () => {
       invalidateVoters();
       invalidateCandidates();
       toast.success("Citizen updated successfully");
-      console.log("[useCitizens] Citizen updated successfully:", data);
     },
     onError: (error: AppError) => {
       toast.error(error.message || "Failed to update citizen");
-      console.error("[useCitizens] Failed to update citizen, error:", error);
     },
   });
 
@@ -174,7 +133,6 @@ export const useCitizenMutations = () => {
       mutationFn: deleteCitizen,
       onSuccess: (_, variables) => {
         invalidateLists();
-        invalidateTotalCount();
         queryClient.removeQueries({
           queryKey: citizenKeys.detail(variables.nationalId),
         });
@@ -182,14 +140,9 @@ export const useCitizenMutations = () => {
         invalidateCandidates();
 
         toast.success("Citizen deleted successfully");
-        console.log(
-          "[useCitizens] Citizen deleted successfully for nationalId:",
-          variables.nationalId,
-        );
       },
       onError: (error: AppError) => {
         toast.error(error.message || "Failed to delete citizen");
-        console.error("[useCitizens] Failed to delete citizen, error:", error);
       },
     },
   );

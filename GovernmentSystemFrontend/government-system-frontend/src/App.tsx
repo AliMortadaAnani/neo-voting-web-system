@@ -34,7 +34,7 @@ import { CandidateRegisterPage } from "./pages/candidates/CandidateRegisterPage"
 import { CandidateTokenPage } from "./pages/candidates/CandidateTokenPage";
 import { CandidateDeletePage } from "./pages/candidates/CandidateDeletePage";
 
-export function App() {
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -107,5 +107,3 @@ export function App() {
     </QueryClientProvider>
   );
 }
-
-export default App;

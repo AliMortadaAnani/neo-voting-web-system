@@ -31,7 +31,7 @@ export const CandidateDeletePage = () => {
     refetchCandidate,
   } = useCandidate(searchDto);
 
-  const { deleteCandidate, isDeleting } = useCandidateMutations();
+  const { deleteCandidate, isDeletingCandidate } = useCandidateMutations();
 
   const {
     register,
@@ -111,10 +111,10 @@ export const CandidateDeletePage = () => {
           ]}
           action={
             <Button
-              label={isDeleting ? "Deleting..." : "Delete Candidate"}
+              label={isDeletingCandidate ? "Deleting..." : "Delete Candidate"}
               color="red"
               size="md"
-              isLoading={isDeleting}
+              isLoading={isDeletingCandidate}
               onClick={() =>
                 deleteCandidate(
                   { nationalId: candidate.nationalId },
