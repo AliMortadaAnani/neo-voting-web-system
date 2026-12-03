@@ -28,8 +28,8 @@ type PagedTableProps<T> = {
   pageSize: number;
   setPage: (page: number) => void;
   setPageSize: (size: number) => void;
-  recordPaths?: TableAction[];
-  recordKey?: keyof T;
+  recordPaths?: TableAction[]; //where will the actions take user to
+  recordKey?: keyof T; //what internal data will be passed to the (action page), e.g. id, name, etc.
 };
 
 export const PagedTable = <T,>({
@@ -98,7 +98,7 @@ export const PagedTable = <T,>({
           <Button
             label="← Previous"
             color="stone"
-            size="sm"
+            size="xs"
             disabled={!hasPrevious || isFetching}
             onClick={() => setPage(currentPage - 1)}
           />
@@ -110,7 +110,7 @@ export const PagedTable = <T,>({
           <Button
             label="Next →"
             color="stone"
-            size="sm"
+            size="xs"
             disabled={!hasNext || isFetching}
             onClick={() => setPage(currentPage + 1)}
           />

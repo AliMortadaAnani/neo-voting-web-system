@@ -49,6 +49,7 @@ export const SimpleTable = <T,>({
 
   return (
     <div className="w-full rounded-xl border border-stone-200 bg-white shadow-sm">
+      {/* Overlay to close the menu when clicking outside */}
       {openRow !== null && (
         <div className="fixed inset-0 z-20" onClick={closeMenu} />
       )}

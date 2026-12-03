@@ -68,6 +68,7 @@ export const CitizenRegisterPage = () => {
           />
 
           <DateField
+            showTime={false}
             label="Date of Birth"
             disabled={isCreatingCitizen}
             error={errors.dateOfBirth?.message}

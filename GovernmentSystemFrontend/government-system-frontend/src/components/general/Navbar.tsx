@@ -9,9 +9,9 @@ export type NavItem = {
 
 type NavbarProps = {
   items: NavItem[];
-  user?: AuthResponseDTO;
-  onLogout?: () => void;
-  isLoggingOut?: boolean;
+  user?: AuthResponseDTO; //for protected routes
+  onLogout?: () => void; //for protected routes
+  isLoggingOut?: boolean; //for protected routes
 };
 
 export const Navbar = ({
@@ -21,7 +21,7 @@ export const Navbar = ({
   isLoggingOut,
 }: NavbarProps) => {
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white px-3 shadow-sm sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-stone-200 bg-white px-3 shadow-sm sm:px-6 lg:px-8">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2">
         {/* Left: Brand + Nav Links */}
         <div className="flex items-center gap-3 sm:gap-6 lg:gap-8">
@@ -58,6 +58,7 @@ export const Navbar = ({
         <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
           {user && (
             <>
+              {/* User Info : hidden on small screens */}
               <div className="hidden text-right md:block">
                 <p className="text-xs font-semibold text-stone-800 sm:text-sm">
                   {user.username}
@@ -66,7 +67,7 @@ export const Navbar = ({
                   {user.role}
                 </span>
               </div>
-
+              {/* Logout Button : always visible */}
               <Button
                 label="Logout"
                 onClick={onLogout}

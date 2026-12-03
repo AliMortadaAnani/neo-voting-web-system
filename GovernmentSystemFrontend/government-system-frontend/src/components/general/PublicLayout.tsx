@@ -26,12 +26,12 @@ export const PublicLayout = ({ children }: PublicLayoutProps) => {
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-3 pb-6 sm:px-6 sm:pt-4 lg:px-8">
         {showBackButton && (
-          <div className="mb-2 flex justify-end">
+          <div className="flex justify-end">
             <Button
               label="← Return"
               onClick={handleBack}
-              color="stone"
-              size="sm"
+              color="green"
+              size="xs"
             />
           </div>
         )}
