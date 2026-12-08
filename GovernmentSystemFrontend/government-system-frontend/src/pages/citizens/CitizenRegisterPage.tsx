@@ -44,7 +44,7 @@ export const CitizenRegisterPage = () => {
     <PageStack maxWidth="lg">
       <MainPageHeader
         title="Register Citizen"
-        subtitle="Republic of Lebanon — New Civil Record"
+        subtitle="Register new citizen in the system"
       />
 
       <FormCard title="Citizen Information" maxWidth="lg">

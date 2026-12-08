@@ -21,8 +21,8 @@ export const VoterListPage = () => {
   return (
     <PageStack maxWidth="5xl">
       <MainPageHeader
-        title="Voters Registry"
-        subtitle="Republic of Lebanon — Enrolled Voters"
+        title="Voters Records"
+        subtitle="Officially Enrolled Voters and eligible for voting"
       />
 
       <PagedTable<VoterResponseDTO>

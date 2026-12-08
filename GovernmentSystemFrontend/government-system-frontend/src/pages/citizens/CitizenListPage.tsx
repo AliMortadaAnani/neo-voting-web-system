@@ -23,8 +23,8 @@ export const CitizenListPage = () => {
   return (
     <PageStack maxWidth="5xl">
       <MainPageHeader
-        title="Citizens Registry"
-        subtitle="Republic of Lebanon — Citizen Records"
+        title="Citizens Records"
+        subtitle="Officially Registered Citizens and eligible for voting / nomination enrollment"
       />
 
       <PagedTable<CitizenResponseDTO>

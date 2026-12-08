@@ -99,7 +99,6 @@ export const generalKeys = {
 // --- Active Items ---
 
 export const useActiveElection = () => {
-  console.log("[useGeneral] Fetching active election");
   const {
     data: activeElection,
     isLoading: isFetchingActiveElection,
@@ -121,7 +120,6 @@ export const useActiveElection = () => {
 };
 
 export const useActivePoll = () => {
-  console.log("[useGeneral] Fetching active poll");
   const {
     data: activePoll,
     isLoading: isFetchingActivePoll,
@@ -145,7 +143,6 @@ export const useActivePoll = () => {
 // --- Paged Lists ---
 
 export const usePagedElections = (page = 1, pageSize = 10) => {
-  console.log("[useGeneral] Fetching paged elections", { page, pageSize });
   const {
     data: elections,
     isLoading: isFetchingElections,
@@ -167,7 +164,6 @@ export const usePagedElections = (page = 1, pageSize = 10) => {
 };
 
 export const usePagedPolls = (page = 1, pageSize = 10) => {
-  console.log("[useGeneral] Fetching paged polls", { page, pageSize });
   const {
     data: polls,
     isLoading: isFetchingPolls,
@@ -192,9 +188,6 @@ export const useCandidateProfile = (
   electionId: number,
   candidateId: number,
 ) => {
-  console.log(
-    `[useGeneral] Fetching candidate profile (election: ${electionId}, candidate: ${candidateId})`,
-  );
   const {
     data: profile,
     isLoading: isFetchingProfile,
@@ -220,9 +213,6 @@ export const usePagedNominatedCandidates = (
   pageNumber = 1,
   pageSize = 10,
 ) => {
-  console.log(
-    `[useGeneral] Fetching nominated candidates for election ${electionId}`,
-  );
   const {
     data: candidates,
     isLoading: isFetchingCandidates,
@@ -250,7 +240,6 @@ export const usePagedElectionVoteLogs = (
   pageNumber = 1,
   pageSize = 10,
 ) => {
-  console.log(`[useGeneral] Fetching vote logs for election ${electionId}`);
   const {
     data: voteLogs,
     isLoading: isFetchingVoteLogs,
@@ -277,7 +266,6 @@ export const usePagedPollVoteLogs = (
   pageNumber = 1,
   pageSize = 10,
 ) => {
-  console.log(`[useGeneral] Fetching vote logs for poll ${pollId}`);
   const {
     data: voteLogs,
     isLoading: isFetchingVoteLogs,
@@ -300,7 +288,6 @@ export const usePagedPollVoteLogs = (
 };
 
 export const usePollResults = (pollId: number) => {
-  console.log(`[useGeneral] Fetching results for poll ${pollId}`);
   const {
     data: pollResults,
     isLoading: isFetchingPollResults,
@@ -326,9 +313,6 @@ export const usePagedCandidateResults = (
   pageNumber = 1,
   pageSize = 10,
 ) => {
-  console.log(
-    `[useGeneral] Fetching candidate results for election ${electionId}`,
-  );
   const {
     data: candidateResults,
     isLoading: isFetchingCandidateResults,

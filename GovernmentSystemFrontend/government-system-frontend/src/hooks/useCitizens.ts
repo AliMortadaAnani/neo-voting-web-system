@@ -101,7 +101,7 @@ export const useCitizenMutations = () => {
     CitizenCreateRequestDTO
   >({
     mutationFn: createCitizen,
-      onSuccess: () => {
+    onSuccess: () => {
       invalidateLists();
       toast.success("Citizen created successfully");
     },

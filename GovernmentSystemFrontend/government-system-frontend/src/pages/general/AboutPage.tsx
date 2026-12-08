@@ -3,17 +3,21 @@ import { PageStack } from "../../components/info/PageStack";
 import { InfoCard } from "../../components/info/InfoCard";
 
 const aboutParagraphs = [
-  "The Government Registration System (GRS) is an administrative platform designed to manage civil identity records and electoral eligibility for the Republic of Lebanon.",
-  "Administrators can register and maintain citizen records across all five governorates, enroll eligible citizens as voters, and nominate candidates while issuing cryptographic voting and nomination tokens.",
-  "GRS also serves as the authoritative verification backbone for the NeoVoting public election platform, ensuring that only verified, eligible citizens can register and participate once per election cycle.",
+  "The Government Registration System (GRS) is a Lebanese Republic's official system, where an official admin (and upon official request) can:",
+  "Register eligible, authentic citizens in the system.",
+  "Enroll them as voters and/or candidates.",
+  "Update their data.",
+  "Provide them with the token required to participate in official elections and polls.",
+  "Generate new tokens for critical situations such as loss, theft, or exposure.",
+  "Search and delete records.",
 ];
 
 export const AboutPage = () => {
   return (
     <PageStack maxWidth="2xl">
       <MainPageHeader
-        title="About the System"
-        subtitle="Republic of Lebanon — Civil & Electoral Registry"
+        title="About the Government Registration System"
+        subtitle="Registration Platform for Official Elections and Polls Systems"
       />
 
       <InfoCard

@@ -1,93 +1,43 @@
-import { useState } from "react";
-import { useLocation } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { candidateFormSchema } from "../../schemas/candidate.schemas";
-import type { CandidateRequestDTO } from "../../types/candidate.types";
 import { GOVERNORATE_NAMES } from "../../types/citizen.types";
 import { useCandidate } from "../../hooks/useCandidates";
+import { useNationalIdSearch } from "../../hooks/useUtils";
 import { MainPageHeader } from "../../components/general/MainPageHeader";
-import { Button } from "../../components/general/Button";
 import { LoadingSpinner } from "../../components/general/LoadingSpinner";
 import { ServerErrorState } from "../../components/general/ServerErrorState";
-import { FormCard } from "../../components/forms/FormCard";
-import { InputField } from "../../components/forms/InputField";
+import { NationalIdFormCard } from "../../components/forms/NationalIdFormCard";
 import { PageStack } from "../../components/info/PageStack";
 import { DetailsCard } from "../../components/info/DetailsCard";
 
 export const CandidateSearchPage = () => {
-  const location = useLocation();
-  const incomingId = (location.state as { id?: string } | null)?.id ?? "";
-
-  const [searchDto, setSearchDto] = useState<CandidateRequestDTO | null>(
-    incomingId ? { nationalId: incomingId } : null,
-  );
+  const { incomingId, searchDto, handleSearch } = useNationalIdSearch();
 
   const {
     candidate,
     isFetchingCandidate,
     isFetchCandidateError,
     fetchCandidateError,
-    refetchCandidate,
   } = useCandidate(searchDto);
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<CandidateRequestDTO>({
-    resolver: zodResolver(candidateFormSchema),
-    defaultValues: {
-      nationalId: incomingId,
-    },
-  });
-
-  const onSubmit = (data: CandidateRequestDTO) => {
-    if (data.nationalId === searchDto?.nationalId) {
-      refetchCandidate();
-    } else {
-      setSearchDto(data);
-    }
-  };
 
   return (
     <PageStack maxWidth="lg">
       <MainPageHeader
-        title="Search Candidate"
-        subtitle="Republic of Lebanon — Nomination Lookup"
+        title="Search Candidate Record"
+        subtitle="Search and view candidate details in the system"
       />
 
-      <FormCard title="Find Candidate" maxWidth="lg">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <InputField
-            label="National ID"
-            type="text"
-            placeholder="Enter National ID"
-            disabled={isFetchingCandidate}
-            error={errors.nationalId?.message}
-            {...register("nationalId")}
-          />
-
-          <Button
-            type="submit"
-            label={isFetchingCandidate ? "Searching..." : "Search"}
-            color="green"
-            size="md"
-            isLoading={isFetchingCandidate}
-          />
-        </form>
-      </FormCard>
+      <NationalIdFormCard
+        title="Find Candidate"
+        defaultNationalId={incomingId}
+        isSubmitting={isFetchingCandidate}
+        onSubmit={(data) => handleSearch(data)}
+      />
 
       {isFetchingCandidate && (
         <LoadingSpinner fullScreen={false} label="Searching candidate..." />
       )}
 
       {isFetchCandidateError && (
-        <ServerErrorState
-          error={fetchCandidateError}
-          fullScreen={false}
-          onRetry={refetchCandidate}
-        />
+        <ServerErrorState error={fetchCandidateError} />
       )}
 
       {candidate && !isFetchingCandidate && !isFetchCandidateError && (

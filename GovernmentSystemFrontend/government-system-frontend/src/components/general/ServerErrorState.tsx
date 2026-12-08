@@ -5,12 +5,14 @@ type ServerErrorStateProps = {
   error?: AppError | null;
   fullScreen?: boolean;
   onRetry?: () => void;
+  showRetry?: boolean;
 };
 
 export const ServerErrorState = ({
   error,
   fullScreen = false,
   onRetry,
+  showRetry = false,
 }: ServerErrorStateProps) => {
   const isOffline = error?.status === 0;
 
@@ -54,14 +56,16 @@ export const ServerErrorState = ({
 
         <p className="mt-2 text-xs text-stone-600 sm:text-sm">{message}</p>
 
-        <div className="mt-5 sm:mt-6">
-          <Button
-            label="Try Again"
-            onClick={handleRetry}
-            color="red"
-            size="md"
-          />
-        </div>
+        {showRetry && (
+          <div className="mt-5 sm:mt-6">
+            <Button
+              label="Try Again"
+              onClick={handleRetry}
+              color="red"
+              size="xs"
+            />
+          </div>
+        )}
       </div>
     </div>
   );

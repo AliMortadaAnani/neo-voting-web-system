@@ -6,11 +6,11 @@ export const CitizenPage = () => {
   return (
     <PageStack maxWidth="xl" gap="sm">
       <MainPageHeader
-        title="Civil Registry"
-        subtitle="Republic of Lebanon — Citizen Records"
+        title="Citizen Management"
+        subtitle="Citizen Registration and Management Section"
       />
 
-      <FeatureCard label="View Citizens Registry" link="/citizens/list" />
+      <FeatureCard label="View Citizens Records" link="/citizens/list" />
       <FeatureCard
         label="Search & View Citizen Details"
         link="/citizens/details"

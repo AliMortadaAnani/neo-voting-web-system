@@ -18,11 +18,9 @@ export const useAuth = () => {
       onSuccess: (data) => {
         // 1. Update localStorage
         setAccessToken(data.accessToken);
-        console.log("[useAuth] Access token saved to localStorage");
 
         // 2. Decode claims
         const claims = decodeUser(data.accessToken);
-        console.log("[useAuth] Decoded JWT claims:", claims);
 
         if (!claims?.role) {
           clearAccessToken();
@@ -36,7 +34,6 @@ export const useAuth = () => {
       },
       onError: (error) => {
         toast.error(error.message || "Invalid credentials");
-        console.error("[useAuth] Login failed:", error);
         clearAccessToken();
         setUser(null);
       },
@@ -57,13 +54,8 @@ export const useAuth = () => {
       queryClient.clear();
 
       toast.success("Logged out successfully");
-      console.log("[useAuth] Storage, context, and query cache cleared");
     },
-    onError: (error) => {
-      console.error(
-        "[useAuth] Server-side logout error (local session still cleared):",
-        error,
-      );
+    onError: () => {
       clearAccessToken();
       setUser(null);
       queryClient.clear();

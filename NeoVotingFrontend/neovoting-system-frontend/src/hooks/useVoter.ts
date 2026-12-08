@@ -26,7 +26,6 @@ export const voterKeys = {
 // --- Check Vote Queries ---
 
 export const useCheckElectionVote = (electionId: number) => {
-  console.log(`[useVoter] Checking vote status in election ${electionId}`);
   const {
     data: hasVoted,
     isLoading: isCheckingVote,
@@ -48,7 +47,6 @@ export const useCheckElectionVote = (electionId: number) => {
 };
 
 export const useCheckPollVote = (pollId: number) => {
-  console.log(`[useVoter] Checking vote status in poll ${pollId}`);
   const {
     data: hasVoted,
     isLoading: isCheckingVote,
@@ -91,11 +89,9 @@ export const useVoterMutations = () => {
         queryKey: generalKeys.electionVoteLogsByElection(variables.electionId),
       });
       toast.success("Election vote cast successfully!");
-      console.log("[useVoter] Vote cast in election:", variables.electionId);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to cast election vote");
-      console.error("[useVoter] Failed to cast election vote:", error);
     },
   });
 
@@ -116,11 +112,9 @@ export const useVoterMutations = () => {
         queryKey: generalKeys.pollVoteLogsByPoll(variables.pollId),
       });
       toast.success("Poll vote cast successfully!");
-      console.log("[useVoter] Vote cast in poll:", variables.pollId);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to cast poll vote");
-      console.error("[useVoter] Failed to cast poll vote:", error);
     },
   });
 

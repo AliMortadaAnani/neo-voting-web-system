@@ -9,6 +9,7 @@ import { ProtectedRoute } from "./components/general/ProtectedRoute";
 import { SharedRoute } from "./components/general/SharedRoute";
 
 // page imports
+
 import { DashboardPage } from "./pages/general/DashboardPage";
 import { LoginPage } from "./pages/general/LoginPage";
 import { AboutPage } from "./pages/general/AboutPage";
@@ -51,7 +52,7 @@ export default function App() {
 
           {/* Protected Routes (accessible by authenticated users only) */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<DashboardPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
 
             {/* Citizens */}
             <Route path="/citizens" element={<CitizenPage />} />
@@ -94,7 +95,7 @@ export default function App() {
           </Route>
 
           {/* Catch-all redirect */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
 

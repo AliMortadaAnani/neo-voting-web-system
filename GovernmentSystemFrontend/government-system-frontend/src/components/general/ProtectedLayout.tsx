@@ -14,7 +14,7 @@ type ProtectedLayoutProps = {
 };
 
 const protectedItems: NavItem[] = [
-  { label: "Dashboard", to: "/" },
+  { label: "Dashboard", to: "/dashboard" },
   { label: "Citizens", to: "/citizens" },
   { label: "Voters", to: "/voters" },
   { label: "Candidates", to: "/candidates" },

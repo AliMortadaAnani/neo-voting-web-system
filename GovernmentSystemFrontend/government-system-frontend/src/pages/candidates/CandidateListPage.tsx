@@ -21,8 +21,8 @@ export const CandidateListPage = () => {
   return (
     <PageStack maxWidth="5xl">
       <MainPageHeader
-        title="Candidates Registry"
-        subtitle="Republic of Lebanon — Nominated Candidates"
+        title="Candidates Records"
+        subtitle="Officially Enrolled Candidates and eligible for nomination"
       />
 
       <PagedTable<CandidateResponseDTO>

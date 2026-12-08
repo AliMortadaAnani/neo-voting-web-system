@@ -1,24 +1,20 @@
-import { useState } from "react";
-import { useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  fetchCitizenFormSchema,
-  updateCitizenFormSchema,
-} from "../../schemas/citizen.schemas";
+import { updateCitizenFormSchema } from "../../schemas/citizen.schemas";
 import {
   GENDER_OPTIONS,
   GOVERNORATE_OPTIONS,
-  type CitizenFetchRequestDTO,
   type CitizenResponseDTO,
   type CitizenUpdateRequestDTO,
 } from "../../types/citizen.types";
 import { useCitizen, useCitizenMutations } from "../../hooks/useCitizens";
+import { useNationalIdSearch } from "../../hooks/useUtils";
 import { MainPageHeader } from "../../components/general/MainPageHeader";
 import { Button } from "../../components/general/Button";
 import { LoadingSpinner } from "../../components/general/LoadingSpinner";
 import { ServerErrorState } from "../../components/general/ServerErrorState";
 import { FormCard } from "../../components/forms/FormCard";
+import { NationalIdFormCard } from "../../components/forms/NationalIdFormCard";
 import { InputField } from "../../components/forms/InputField";
 import { DateField } from "../../components/forms/DateField";
 import { SelectField } from "../../components/forms/SelectField";
@@ -118,81 +114,32 @@ const CitizenUpdateForm = ({
 };
 
 export const CitizenEditPage = () => {
-  const location = useLocation();
-  const incomingId = (location.state as { id?: string } | null)?.id ?? "";
+  const { incomingId, searchDto, handleSearch } = useNationalIdSearch();
 
-  const [searchDto, setSearchDto] = useState<CitizenFetchRequestDTO | null>(
-    incomingId ? { nationalId: incomingId } : null,
-  );
-
-  const {
-    citizen,
-    isFetchingCitizen,
-    isFetchCitizenError,
-    fetchCitizenError,
-    refetchCitizen,
-  } = useCitizen(searchDto);
+  const { citizen, isFetchingCitizen, isFetchCitizenError, fetchCitizenError } =
+    useCitizen(searchDto);
 
   const { updateCitizen, isUpdatingCitizen } = useCitizenMutations();
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<CitizenFetchRequestDTO>({
-    resolver: zodResolver(fetchCitizenFormSchema),
-    defaultValues: {
-      nationalId: incomingId,
-    },
-  });
-
-  const onSearchSubmit = (data: CitizenFetchRequestDTO) => {
-    if (data.nationalId === searchDto?.nationalId) {
-      refetchCitizen();
-    } else {
-      setSearchDto(data);
-    }
-  };
 
   return (
     <PageStack maxWidth="lg">
       <MainPageHeader
-        title="Update Citizen"
-        subtitle="Republic of Lebanon — Modify Civil Record"
+        title="Update Citizen Details"
+        subtitle="Update citizen details in the system"
       />
 
-      <FormCard title="Find Citizen" maxWidth="lg">
-        <form onSubmit={handleSubmit(onSearchSubmit)}>
-          <InputField
-            label="National ID"
-            type="text"
-            placeholder="Enter National ID"
-            disabled={isFetchingCitizen}
-            error={errors.nationalId?.message}
-            {...register("nationalId")}
-          />
-
-          <Button
-            type="submit"
-            label={isFetchingCitizen ? "Searching..." : "Search"}
-            color="green"
-            size="md"
-            isLoading={isFetchingCitizen}
-          />
-        </form>
-      </FormCard>
+      <NationalIdFormCard
+        title="Find Citizen"
+        defaultNationalId={incomingId}
+        isSubmitting={isFetchingCitizen}
+        onSubmit={(data) => handleSearch(data)}
+      />
 
       {isFetchingCitizen && (
         <LoadingSpinner fullScreen={false} label="Loading citizen..." />
       )}
 
-      {isFetchCitizenError && (
-        <ServerErrorState
-          error={fetchCitizenError}
-          fullScreen={false}
-          onRetry={refetchCitizen}
-        />
-      )}
+      {isFetchCitizenError && <ServerErrorState error={fetchCitizenError} />}
 
       {citizen && !isFetchingCitizen && !isFetchCitizenError && (
         <CitizenUpdateForm

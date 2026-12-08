@@ -1,32 +1,36 @@
-// layouts/ProtectedLayout.tsx
-import React from "react";
-import { Navbar, type NavItem } from "../../components/general/Navbar";
-import { Footer } from "../../components/general/Footer";
-import { useAuth } from "../../hooks/useAuth";
-import { LoadingSpinner } from "../../components/general/LoadingSpinner";
+import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+import { Navbar, type NavItem } from "./Navbar";
+import { Footer } from "./Footer";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { Button } from "./Button";
+import { useAuth } from "../../hooks/useAuth";
 import { useGoBack } from "../../hooks/useUtils";
-import type { AuthResponseDTO } from "../../types/auth.types";
+
+import type { UserClaims } from "../../types/common.types";
+
 type ProtectedLayoutProps = {
-  children: React.ReactNode;
-  user: AuthResponseDTO | undefined;
+  children: ReactNode;
+  user: UserClaims;
 };
+
+const protectedItems: NavItem[] = [
+  { label: "Dashboard", to: "/" },
+  { label: "Admins", to: "/admin" },
+  { label: "Voter", to: "/voter" },
+  { label: "Candidate", to: "/candidate" },
+  { label: "About", to: "/about" },
+];
 
 export const ProtectedLayout = ({ children, user }: ProtectedLayoutProps) => {
   const { logout, isLoggingOut } = useAuth();
-
   const handleBack = useGoBack();
-  // Protected Admin Navigation Links
-  const protectedItems: NavItem[] = [
-    { label: "Citizens", to: "/citizens" },
-    { label: "Voters", to: "/voters" },
-    { label: "Candidates", to: "/candidates" },
-    { label: "About", to: "/about" },
-  ];
+  const { pathname } = useLocation();
+
+  const showBackButton = pathname !== "/";
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-gray-50">
-      {/* Reusable Navbar configured for Protected Dashboard */}
+    <div className="flex min-h-screen flex-col bg-gray-50">
       <Navbar
         items={protectedItems}
         user={user}
@@ -35,23 +39,25 @@ export const ProtectedLayout = ({ children, user }: ProtectedLayoutProps) => {
       />
 
       {isLoggingOut ? (
-        <LoadingSpinner label="Logging out..." fullScreen={true} />
+        <main className="flex flex-1 items-center justify-center px-4">
+          <LoadingSpinner label="Logging out..." fullScreen={false} />
+        </main>
       ) : (
-        /* Main Dashboard Content Area */
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          {/* Sticky Return Button at Top  */}
-          <div className="sticky top-20 z-10 flex justify-end">
-            <Button
-              label="← Return"
-              onClick={handleBack}
-              color="green"
-              size="sm"
-            />
-          </div>
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-3 pb-6 sm:px-6 sm:pt-4 lg:px-8">
+          {showBackButton && (
+            <div className="flex justify-end">
+              <Button
+                label="← Return"
+                onClick={handleBack}
+                color="green"
+                size="xs"
+              />
+            </div>
+          )}
           {children}
         </main>
       )}
-      {/* Reusable Footer */}
+
       <Footer items={protectedItems} />
     </div>
   );

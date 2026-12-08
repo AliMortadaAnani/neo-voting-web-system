@@ -6,16 +6,16 @@ export const CandidatePage = () => {
   return (
     <PageStack maxWidth="xl" gap="sm">
       <MainPageHeader
-        title="Candidate Registry"
-        subtitle="Republic of Lebanon — Presidency Nominations"
+        title="Candidate Management"
+        subtitle="Candidate Enrollment and Management Section"
       />
 
-      <FeatureCard label="View Candidates Registry" link="/candidates/list" />
+      <FeatureCard label="View Candidates Records" link="/candidates/list" />
       <FeatureCard
         label="Search & View Candidate Details"
         link="/candidates/details"
       />
-      <FeatureCard label="Nominate New Candidate" link="/candidates/register" />
+      <FeatureCard label="Enroll New Candidate" link="/candidates/register" />
       <FeatureCard
         label="Generate New Nomination Token"
         link="/candidates/new-token"

@@ -5,6 +5,7 @@ import {
   getAccessToken,
   setAccessToken,
 } from "../utils/token";
+import type { AuthResponseDTO } from "../types/auth.types";
 
 // Standard ProblemDetails contract from ASP.NET / FluentValidation
 export type ProblemDetails = {
@@ -50,13 +51,10 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 // 3. Response Interceptor: Seamless refresh on 401 & Unified Error Normalization
 api.interceptors.response.use(
   (response) => {
-    console.log("[api] Response received:", response);
     return response;
   },
 
   async (error) => {
-    console.log("[api] Error response received:", error);
-
     // Network / Offline error
     if (!error.response) {
       const message = "Network error: Server is offline or unreachable.";
@@ -79,28 +77,27 @@ api.interceptors.response.use(
 
     // Endpoints that must never attempt a refresh on 401:
     // Any endpoint under /cookies/ (login, refresh-token) and user registration
-    //since 401 will be returned for invalid credentials , but not for expired tokens
+    //since 401 will be returned for invalid credentials or expired refresh tokens, but not for expired access tokens
+
     const isAuthEndpoint =
       url.includes("/cookies/login") ||
       url.includes("/cookies/refresh-token") ||
       url.includes("/auth/register");
 
     // 4. On 401 for protected business routes, attempt silent refresh ONCE:
+
     if (status === 401 && !isAuthEndpoint && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
-        console.log(
-          "[api] 401 encountered on protected action. Attempting silent refresh...",
-        );
         const expiredToken = getAccessToken();
 
         // Call the new cookies refresh endpoint
-        const refreshResponse = await axios.post<{ accessToken: string }>(
+        const refreshResponse = await axios.post<AuthResponseDTO>(
           `${api.defaults.baseURL}/Auth/cookies/refresh-token`,
           {},
           {
-            withCredentials: true, // Sends the refresh cookie & accepts rotated cookie
+            withCredentials: true,
             headers: {
               Authorization: expiredToken ? `Bearer ${expiredToken}` : "",
             },
@@ -108,9 +105,6 @@ api.interceptors.response.use(
         );
 
         const newAccessToken = refreshResponse.data.accessToken;
-        console.log(
-          "[api] Silent refresh succeeded. Updating token and retrying request.",
-        );
 
         // Save new token to storage
         setAccessToken(newAccessToken);
@@ -119,12 +113,8 @@ api.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
-        console.warn(
-          "[api] Refresh token expired or rejected. Stopping retry chain.",
-        );
         clearAccessToken();
         window.location.href = "/login";
-        // Fall through to standard error handling
       }
     }
 

@@ -28,8 +28,8 @@ export const LoginPage = () => {
 
   return (
     <FormCard
-      title="Admin Portal"
-      subtitle="Republic of Lebanon — Official Authentication"
+      title="Admin Login"
+      subtitle="Log in to system"
       maxWidth="md"
       centered
     >
@@ -56,7 +56,7 @@ export const LoginPage = () => {
 
         <Button
           type="submit"
-          label={isLoggingIn ? "Signing In..." : "Sign In"}
+          label={isLoggingIn ? "Logging In..." : "Log In"}
           color="green"
           size="md"
           isLoading={isLoggingIn}

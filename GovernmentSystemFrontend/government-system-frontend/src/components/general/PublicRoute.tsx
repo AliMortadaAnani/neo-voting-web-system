@@ -15,11 +15,13 @@ export const PublicRoute = () => {
   }
 
   if (isAuthError && authError?.status !== 401) {
-    return <ServerErrorState error={authError} fullScreen={true} />;
+    return (
+      <ServerErrorState error={authError} fullScreen={true} showRetry={true} />
+    );
   }
 
   if (isAuthenticated && !(isAuthError && authError?.status === 401)) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return (

@@ -47,7 +47,6 @@ export const useSystemAuditLogs = (params?: {
   pageNumber?: number;
   pageSize?: number;
 }) => {
-  console.log("[useAdmin] Fetching system audit logs", params);
   const {
     data: auditLogs,
     isLoading: isFetchingAuditLogs,
@@ -95,11 +94,9 @@ export const useAdminMutations = () => {
     onSuccess: (data) => {
       invalidateElections();
       toast.success(`Election "${data.name}" created successfully`);
-      console.log("[useAdmin] Election created:", data);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to create election");
-      console.error("[useAdmin] Failed to create election:", error);
     },
   });
 
@@ -112,11 +109,9 @@ export const useAdminMutations = () => {
     onSuccess: (data) => {
       invalidatePolls();
       toast.success(`Poll "${data.name}" created successfully`);
-      console.log("[useAdmin] Poll created:", data);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to create poll");
-      console.error("[useAdmin] Failed to create poll:", error);
     },
   });
 
@@ -129,11 +124,9 @@ export const useAdminMutations = () => {
     onSuccess: (data) => {
       invalidateElections();
       toast.success(`Election "${data.name}" started successfully`);
-      console.log("[useAdmin] Election started:", data);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to start election");
-      console.error("[useAdmin] Failed to start election:", error);
     },
   });
 
@@ -146,11 +139,9 @@ export const useAdminMutations = () => {
     onSuccess: (data) => {
       invalidateElections();
       toast.success(`Election "${data.name}" completed successfully`);
-      console.log("[useAdmin] Election completed:", data);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to complete election");
-      console.error("[useAdmin] Failed to complete election:", error);
     },
   });
 
@@ -159,11 +150,9 @@ export const useAdminMutations = () => {
     onSuccess: (data) => {
       invalidatePolls();
       toast.success(`Poll "${data.name}" started successfully`);
-      console.log("[useAdmin] Poll started:", data);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to start poll");
-      console.error("[useAdmin] Failed to start poll:", error);
     },
   });
 
@@ -172,11 +161,9 @@ export const useAdminMutations = () => {
     onSuccess: (data) => {
       invalidatePolls();
       toast.success(`Poll "${data.name}" completed successfully`);
-      console.log("[useAdmin] Poll completed:", data);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to complete poll");
-      console.error("[useAdmin] Failed to complete poll:", error);
     },
   });
 

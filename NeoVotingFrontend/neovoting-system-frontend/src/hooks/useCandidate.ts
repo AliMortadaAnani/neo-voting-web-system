@@ -18,7 +18,7 @@ export const useCandidateMutations = () => {
   >({
     mutationFn: ({ electionId, dto }) =>
       createCandidateProfile(electionId, dto),
-    onSuccess: (data, variables) => {
+    onSuccess: (_, variables) => {
       // Invalidate all nominated candidate records for this election ID
       queryClient.invalidateQueries({
         queryKey: generalKeys.nominatedCandidatesByElection(
@@ -26,14 +26,9 @@ export const useCandidateMutations = () => {
         ),
       });
       toast.success("Nomination profile submitted successfully!");
-      console.log("[useCandidate] Profile created successfully:", data);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to create candidate profile");
-      console.error(
-        "[useCandidate] Failed to create candidate profile:",
-        error,
-      );
     },
   });
 

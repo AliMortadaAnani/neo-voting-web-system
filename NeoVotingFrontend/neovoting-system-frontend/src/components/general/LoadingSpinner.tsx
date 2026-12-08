@@ -9,15 +9,15 @@ export const LoadingSpinner = ({
 }: LoadingSpinnerProps) => {
   return (
     <div
-      className={`flex w-full flex-col items-center justify-center gap-3 bg-white ${
-        fullScreen ? "min-h-screen" : "py-12"
+      className={`flex w-full flex-col items-center justify-center gap-3 px-4 ${
+        fullScreen ? "min-h-screen bg-gray-50" : "py-12"
       }`}
     >
-      {/* Spinner */}
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent sm:h-10 sm:w-10" />
 
-      {/* Static Text Label */}
-      <p className="text-sm font-medium text-gray-600">{label}</p>
+      <p className="text-center text-sm font-medium text-gray-600 sm:text-base">
+        {label}
+      </p>
     </div>
   );
 };

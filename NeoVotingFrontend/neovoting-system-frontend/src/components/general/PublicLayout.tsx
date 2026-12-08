@@ -1,31 +1,44 @@
-// layouts/PublicLayout.tsx
-import React from "react";
-import { Navbar, type NavItem } from "../../components/general/Navbar";
-import { Footer } from "../../components/general/Footer";
+import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+import { Navbar, type NavItem } from "./Navbar";
+import { Footer } from "./Footer";
+import { Button } from "./Button";
+import { useGoBack } from "../../hooks/useUtils";
 
 type PublicLayoutProps = {
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
+const publicItems: NavItem[] = [
+  { label: "Login", to: "/login" },
+  { label: "About", to: "/about" },
+];
+
 export const PublicLayout = ({ children }: PublicLayoutProps) => {
-  // Public Links
-  const navItems: NavItem[] = [
-    { label: "Login", to: "/login" },
-    { label: "About", to: "/about" },
-  ];
+  const handleBack = useGoBack();
+  const { pathname } = useLocation();
+
+  const showBackButton = pathname !== "/login";
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-gray-50">
-      {/* Reusable Navbar configured for Public */}
-      <Navbar items={navItems} />
+    <div className="flex min-h-screen flex-col bg-gray-50">
+      <Navbar items={publicItems} />
 
-      {/* Main Content Area */}
-      <main className="flex flex-1 items-center justify-center p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-3 pb-6 sm:px-6 sm:pt-4 lg:px-8">
+        {showBackButton && (
+          <div className="flex justify-end">
+            <Button
+              label="← Return"
+              onClick={handleBack}
+              color="green"
+              size="xs"
+            />
+          </div>
+        )}
         {children}
       </main>
 
-      {/* Reusable Footer */}
-      <Footer items={navItems} />
+      <Footer items={publicItems} />
     </div>
   );
 };

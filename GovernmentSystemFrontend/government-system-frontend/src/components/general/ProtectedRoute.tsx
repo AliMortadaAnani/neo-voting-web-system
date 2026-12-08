@@ -15,7 +15,9 @@ export const ProtectedRoute = () => {
   }
 
   if (isAuthError && authError?.status !== 401) {
-    return <ServerErrorState error={authError} fullScreen={true} />;
+    return (
+      <ServerErrorState error={authError} fullScreen={true} showRetry={true} />
+    );
   }
 
   if (!isAuthenticated || !user || (isAuthError && authError?.status === 401)) {
