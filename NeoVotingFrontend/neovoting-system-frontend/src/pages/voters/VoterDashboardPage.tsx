@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { testAdminEndpoint } from "../../services/auth.services";
+import { testVoterEndpoint } from "../../services/auth.services";
 import { useAuthContext } from "../../contexts/AuthContext";
 import type { AppError } from "../../api/api";
 import { MainPageHeader } from "../../components/general/MainPageHeader";
@@ -9,39 +9,39 @@ import { Button } from "../../components/general/Button";
 import { PageStack } from "../../components/info/PageStack";
 import { DetailsCard } from "../../components/info/DetailsCard";
 
-export const AdminPage = () => {
+export const VoterDashboardPage = () => {
   const { user } = useAuthContext();
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery<
     string,
     AppError
   >({
-    queryKey: ["auth", "test-admin"],
-    queryFn: testAdminEndpoint,
+    queryKey: ["auth", "test-voter"],
+    queryFn: testVoterEndpoint,
   });
 
   return (
     <PageStack maxWidth="lg">
       <MainPageHeader
-        title="Admin Portal"
+        title="Voter Portal"
         subtitle="Role-Protected Test Endpoint"
       />
 
       {isLoading && (
-        <LoadingSpinner fullScreen={false} label="Verifying admin access..." />
+        <LoadingSpinner fullScreen={false} label="Verifying voter access..." />
       )}
 
       {isError && <ServerErrorState error={error} />}
 
       {data && !isLoading && !isError && (
         <DetailsCard
-          title="Admin Session Verified"
+          title="Voter Session Verified"
           subtitle={user?.username}
           rows={[
             { label: "Username", value: user?.username },
             { label: "Role", value: user?.role },
             { label: "App User ID", value: user?.appUserId },
-            { label: "Account ID", value: user?.accountId ?? "N/A (Admin)" },
+            { label: "Account ID", value: user?.accountId ?? "N/A" },
             { label: "API Response", value: data },
           ]}
           action={

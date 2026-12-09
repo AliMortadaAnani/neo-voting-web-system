@@ -9,7 +9,7 @@ import { Button } from "../../components/general/Button";
 import { PageStack } from "../../components/info/PageStack";
 import { DetailsCard } from "../../components/info/DetailsCard";
 
-export const CandidatePage = () => {
+export const CandidateDashboardPage = () => {
   const { user } = useAuthContext();
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery<

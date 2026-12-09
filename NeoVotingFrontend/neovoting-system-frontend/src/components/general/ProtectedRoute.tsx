@@ -18,7 +18,9 @@ export const ProtectedRoute = ({ allowedRoles }: ProtectedRouteProps) => {
 
   // 2. Role mismatch: bounce to their own dedicated role portal
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    const home = ROLE_HOME[user.role] || "/login";
+    const home = ROLE_HOME[user.role]
+      ? `${ROLE_HOME[user.role]}/dashboard`
+      : "/login";
     return <Navigate to={home} replace />;
   }
 

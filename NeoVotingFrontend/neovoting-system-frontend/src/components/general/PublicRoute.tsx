@@ -16,6 +16,8 @@ export const PublicRoute = () => {
   }
 
   // 2. Authenticated: redirect directly to their role-specific home
-  const home = ROLE_HOME[user.role] || "/";
+  const home = ROLE_HOME[user.role]
+    ? `${ROLE_HOME[user.role]}/dashboard`
+    : "/about";
   return <Navigate to={home} replace />;
 };

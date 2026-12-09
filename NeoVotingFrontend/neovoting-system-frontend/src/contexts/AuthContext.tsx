@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { getAccessToken, clearAccessToken } from "../utils/token";
 import { type UserClaims } from "../types/common.types";
 import { decodeUser } from "../utils/jwt";
+import { clearAccessToken, getAccessToken } from "../utils/token";
 
 export type AuthContextType = {
   user: UserClaims | null;
@@ -37,7 +37,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
 // Internal consumer hook
 export const useAuthContext = () => {
-  const context = useContext(AuthContext);
+  const context = useContext(AuthContext); // undefined means the hook is being used outside of the provider(so not all components were wrapped in the provider - we dont want that).
   if (!context) {
     throw new Error("useAuthContext must be used within an AuthProvider");
   }
